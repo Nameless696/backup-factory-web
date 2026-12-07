@@ -47,6 +47,11 @@ const ReceiptPage = (() => {
     return `
       <div class="receipt-wrapper">
         <div class="receipt-actions">
+          <label class="receipt-toggle-pill" for="toggle-payment-details">
+            <input type="checkbox" id="toggle-payment-details">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span data-i18n="include_payment_details">${I18n.t('include_payment_details')}</span>
+          </label>
           <button class="btn btn-secondary" onclick="window.location.hash='#/transactions'">
             <span data-i18n="back_to_transactions">← Back to Transactions</span>
           </button>
@@ -89,7 +94,7 @@ const ReceiptPage = (() => {
               <span class="receipt-meta-label" data-i18n="pan_label">${I18n.t('pan_label')}:</span>
               <span class="receipt-meta-value" data-i18n="pan_number">${I18n.t('pan_number')}</span>
             </div>
-            <div class="receipt-meta-item">
+            <div class="receipt-meta-item receipt-payment-info">
               <span class="receipt-meta-label" data-i18n="payment_status">${I18n.t('payment_status')}:</span>
               <span class="receipt-meta-value">${statusBadge}</span>
             </div>
@@ -140,19 +145,17 @@ const ReceiptPage = (() => {
             <span class="receipt-words-value"> ${amountWords}</span>
           </div>
 
-          <!-- Payment Summary -->
-          ${tx.paymentStatus !== 'paid' ? `
-            <div style="margin-bottom:24px;">
-              <div class="bill-summary-row">
-                <span data-i18n="paid_amount">${I18n.t('paid_amount')}:</span>
-                <span><strong>${I18n.formatCurrencyShort(tx.paidAmount)}</strong></span>
-              </div>
-              <div class="bill-summary-row due">
-                <span data-i18n="due_amount">${I18n.t('due_amount')}:</span>
-                <span><strong>${I18n.formatCurrencyShort(tx.dueAmount)}</strong></span>
-              </div>
+          <!-- Payment Summary (shown only when toggle is ON) -->
+          <div class="receipt-payment-info" style="margin-bottom:24px;">
+            <div class="bill-summary-row">
+              <span data-i18n="paid_amount">${I18n.t('paid_amount')}:</span>
+              <span><strong>${I18n.formatCurrencyShort(tx.paidAmount)}</strong></span>
             </div>
-          ` : ''}
+            <div class="bill-summary-row due">
+              <span data-i18n="due_amount">${I18n.t('due_amount')}:</span>
+              <span><strong>${I18n.formatCurrencyShort(tx.dueAmount)}</strong></span>
+            </div>
+          </div>
 
           <!-- Footer / Signature -->
           <div class="receipt-footer">
@@ -168,6 +171,14 @@ const ReceiptPage = (() => {
   }
 
   function afterRender(params) {
+    const toggle = document.getElementById('toggle-payment-details');
+    const receiptEl = document.getElementById('receipt-printable');
+    if (toggle && receiptEl) {
+      toggle.addEventListener('change', () => {
+        receiptEl.classList.toggle('show-payment-details', toggle.checked);
+      });
+    }
+
     const printBtn = document.getElementById('btn-print-receipt');
     if (printBtn) {
       printBtn.addEventListener('click', () => window.print());
@@ -181,7 +192,11 @@ const ReceiptPage = (() => {
         if (!tx) return;
         const customer = await appDb.customers.get(tx.customerId);
         const items = (tx.items || []).map(i => `${i.name} ×${i.qty} = Rs.${i.total}`).join('%0A');
-        const text = `*${I18n.t('app_name')}*%0A${I18n.t('bill_no')}: ${tx.billNo}%0A${I18n.t('date')}: ${tx.date}%0A${I18n.t('buyer_name')}: ${customer?.name || '-'}%0A%0A${items}%0A%0A*${I18n.t('grand_total')}: Rs.${tx.totalAmount}*%0A${I18n.t('paid_amount')}: Rs.${tx.paidAmount}%0A${I18n.t('due_amount')}: Rs.${tx.dueAmount}`;
+        const includePay = document.getElementById('toggle-payment-details')?.checked;
+        let text = `*${I18n.t('app_name')}*%0A${I18n.t('bill_no')}: ${tx.billNo}%0A${I18n.t('date')}: ${tx.date}%0A${I18n.t('buyer_name')}: ${customer?.name || '-'}%0A%0A${items}%0A%0A*${I18n.t('grand_total')}: Rs.${tx.totalAmount}*`;
+        if (includePay) {
+          text += `%0A${I18n.t('payment_status')}: ${I18n.t(tx.paymentStatus || 'due')}%0A${I18n.t('paid_amount')}: Rs.${tx.paidAmount}%0A${I18n.t('due_amount')}: Rs.${tx.dueAmount}`;
+        }
         window.open(`https://wa.me/?text=${text}`, '_blank');
       });
     }

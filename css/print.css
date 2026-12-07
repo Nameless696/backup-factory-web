@@ -112,6 +112,14 @@
     color: #cc0000 !important;
   }
 
+  .receipt:not(.show-payment-details) .receipt-payment-info {
+    display: none !important;
+  }
+
+  .receipt-payment-info .bill-summary-row {
+    color: black !important;
+  }
+
   /* Page breaks */
   .receipt {
     page-break-inside: avoid;

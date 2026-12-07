@@ -267,5 +267,6 @@
   "half_paid": "Half",
   "unpaid_credit": "Credit (0)",
   "stock_left": "Left",
-  "stock_exceeded": "Exceeds stock!"
+  "stock_exceeded": "Exceeds stock!",
+  "include_payment_details": "Include Payment & Due"
 }

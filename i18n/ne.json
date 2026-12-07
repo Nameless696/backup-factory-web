@@ -267,5 +267,6 @@
   "half_paid": "आधा",
   "unpaid_credit": "उधारो (०)",
   "stock_left": "बाँकी",
-  "stock_exceeded": "स्टक भन्दा बढी!"
+  "stock_exceeded": "स्टक भन्दा बढी!",
+  "include_payment_details": "भुक्तानी र बाँकी विवरण"
 }
