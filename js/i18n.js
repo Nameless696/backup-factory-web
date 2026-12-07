@@ -31,7 +31,7 @@ const I18n = (() => {
     // Update lang toggle button text
     const btn = document.getElementById('btn-lang-toggle');
     if (btn) {
-      btn.textContent = lang === 'en' ? 'ने' : 'EN';
+      btn.textContent = lang === 'en' ? 'नेपाली' : 'English';
     }
   }
 
@@ -69,7 +69,7 @@ const I18n = (() => {
     document.documentElement.setAttribute('data-lang', currentLang);
     const btn = document.getElementById('btn-lang-toggle');
     if (btn) {
-      btn.textContent = currentLang === 'en' ? 'ने' : 'EN';
+      btn.textContent = currentLang === 'en' ? 'नेपाली' : 'English';
     }
   }
 

@@ -41,7 +41,7 @@ const TransactionsPage = (() => {
           ? `<span class="clickable-status" data-action="quick-edit-payment" data-id="${t.id}" data-due="${t.dueAmount}" data-total="${t.totalAmount}" data-paid="${t.paidAmount}" title="${I18n.t('quick_payment')}">${statusBadge}</span>`
           : statusBadge;
         return `
-          <tr data-status="${t.paymentStatus}">
+          <tr data-status="${t.paymentStatus}" data-date="${t.date}">
             <td data-label="${I18n.t('bill_no')}"><strong>${t.billNo}</strong></td>
             <td data-label="${I18n.t('date')}">${I18n.formatDate(t.date)}</td>
             <td data-label="${I18n.t('customer')}">${customerMap[t.customerId] || '-'}</td>
@@ -89,6 +89,13 @@ const TransactionsPage = (() => {
           <button class="filter-tab" data-filter="partial" data-i18n="filter_partial">Partial</button>
           <button class="filter-tab" data-filter="due" data-i18n="filter_due">Due</button>
         </div>
+      </div>
+
+      <div class="date-filter-row" style="margin-bottom:16px;">
+        <button class="date-chip active" data-date-filter="all" data-i18n="date_all_time">${I18n.t('date_all_time')}</button>
+        <button class="date-chip" data-date-filter="today" data-i18n="date_today">${I18n.t('date_today')}</button>
+        <button class="date-chip" data-date-filter="week" data-i18n="date_this_week">${I18n.t('date_this_week')}</button>
+        <button class="date-chip" data-date-filter="month" data-i18n="date_this_month">${I18n.t('date_this_month')}</button>
       </div>
 
       <div class="card">
@@ -227,6 +234,11 @@ const TransactionsPage = (() => {
                 <div class="form-group" style="margin:12px 0 0;">
                   <label class="form-label" data-i18n="paid_amount">Amount Paid</label>
                   <input type="number" class="form-input" id="bill-paid-amount" value="0" min="0" step="0.01">
+                  <div class="bill-preset-chips">
+                    <button type="button" class="bill-preset-chip" data-pay-preset="full" data-i18n="full_paid">${I18n.t('full_paid')}</button>
+                    <button type="button" class="bill-preset-chip" data-pay-preset="half" data-i18n="half_paid">${I18n.t('half_paid')}</button>
+                    <button type="button" class="bill-preset-chip" data-pay-preset="zero" data-i18n="unpaid_credit">${I18n.t('unpaid_credit')}</button>
+                  </div>
                 </div>
                 <div class="bill-summary-row due">
                   <span data-i18n="due_amount">Due Amount</span>
@@ -298,14 +310,40 @@ const TransactionsPage = (() => {
       if (paidInput) {
         paidInput.addEventListener('input', recalcSummary);
       }
+      // 1-tap payment preset chips
+      container.querySelectorAll('[data-pay-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const grandTotal = billItems.reduce((sum, item) => sum + item.total, 0);
+          const preset = btn.dataset.payPreset;
+          if (paidInput) {
+            if (preset === 'full') paidInput.value = grandTotal;
+            else if (preset === 'half') paidInput.value = Math.round(grandTotal / 2);
+            else paidInput.value = 0;
+            recalcSummary();
+          }
+        });
+      });
     } else {
       // Search
       const searchInput = document.getElementById('transaction-search');
-      if (searchInput) searchInput.addEventListener('input', handleSearch);
+      if (searchInput) searchInput.addEventListener('input', applyTxFilters);
 
       // Filter tabs
       container.querySelectorAll('.filter-tab').forEach(tab => {
-        tab.addEventListener('click', () => handleFilter(tab));
+        tab.addEventListener('click', () => {
+          container.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          applyTxFilters();
+        });
+      });
+
+      // Date chips
+      container.querySelectorAll('[data-date-filter]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          container.querySelectorAll('[data-date-filter]').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          applyTxFilters();
+        });
       });
 
       // Close quick payment modal on overlay click
@@ -509,6 +547,11 @@ const TransactionsPage = (() => {
       const productOptions = products.map(p =>
         `<option value="${p.id}" ${item.productId == p.id ? 'selected' : ''}>${p.name} (${I18n.formatCurrencyShort(p.price)}/${I18n.t('unit_' + p.unit)})</option>`
       ).join('');
+      const selectedProduct = products.find(p => p.id == item.productId);
+      const stockExceeded = selectedProduct && item.qty > selectedProduct.quantity;
+      const stockHintHtml = selectedProduct
+        ? `<div class="bill-stock-tag ${stockExceeded ? 'warn' : ''}" data-stock="${selectedProduct.quantity}" data-unit="${selectedProduct.unit}">${stockExceeded ? '⚠️ ' + I18n.t('stock_exceeded') + ' (' + I18n.formatNumber(selectedProduct.quantity) + ')' : '📦 ' + I18n.t('stock_left') + ': ' + I18n.formatNumber(selectedProduct.quantity) + ' ' + I18n.t('unit_' + selectedProduct.unit)}</div>`
+        : '';
 
       return `
         <tr>
@@ -518,6 +561,7 @@ const TransactionsPage = (() => {
               <option value="" data-i18n="select_product">Select Product</option>
               ${productOptions}
             </select>
+            ${stockHintHtml}
           </td>
           <td><input type="number" class="form-input bill-item-qty" data-index="${idx}" value="${item.qty}" min="1" style="width:80px;"></td>
           <td><input type="number" class="form-input bill-item-rate" data-index="${idx}" value="${item.rate}" min="0" step="0.01" style="width:100px;"></td>
@@ -567,10 +611,21 @@ const TransactionsPage = (() => {
     billItems[idx].rate = parseFloat(rateInput?.value) || 0;
     billItems[idx].total = billItems[idx].qty * billItems[idx].rate;
 
-    // Update total cell
+    // Update total cell & live stock warning
     const row = qtyInput?.closest('tr');
     const totalCell = row?.querySelector('.item-total');
     if (totalCell) totalCell.textContent = I18n.formatCurrencyShort(billItems[idx].total);
+
+    const stockTag = row?.querySelector('.bill-stock-tag');
+    if (stockTag && stockTag.dataset.stock !== '') {
+      const avail = parseInt(stockTag.dataset.stock);
+      const unit = stockTag.dataset.unit;
+      const exceeded = billItems[idx].qty > avail;
+      stockTag.classList.toggle('warn', exceeded);
+      stockTag.textContent = exceeded
+        ? `⚠️ ${I18n.t('stock_exceeded')} (${I18n.formatNumber(avail)})`
+        : `📦 ${I18n.t('stock_left')}: ${I18n.formatNumber(avail)} ${I18n.t('unit_' + unit)}`;
+    }
 
     recalcSummary();
   }
@@ -722,27 +777,27 @@ const TransactionsPage = (() => {
     Toast.success(I18n.t('export_success'));
   }
 
-  function handleSearch(e) {
-    const query = e.target.value.toLowerCase();
+  function applyTxFilters() {
+    const query = (document.getElementById('transaction-search')?.value || '').toLowerCase();
+    const statusFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+    const dateFilter = document.querySelector('[data-date-filter].active')?.dataset.dateFilter || 'all';
+    const todayStr = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().split('T')[0];
+    const monthPrefix = todayStr.slice(0, 7);
+
     const rows = document.querySelectorAll('#transactions-tbody tr');
     rows.forEach(row => {
-      const text = row.textContent.toLowerCase();
-      row.style.display = text.includes(query) ? '' : 'none';
-    });
-  }
+      if (!row.dataset.status) return;
+      const matchesSearch = row.textContent.toLowerCase().includes(query);
+      const matchesStatus = statusFilter === 'all' || row.dataset.status === statusFilter;
+      let matchesDate = true;
+      const d = row.dataset.date || '';
+      if (dateFilter === 'today') matchesDate = d === todayStr;
+      else if (dateFilter === 'week') matchesDate = d >= weekAgo && d <= todayStr;
+      else if (dateFilter === 'month') matchesDate = d.startsWith(monthPrefix);
 
-  function handleFilter(tab) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-
-    const filter = tab.dataset.filter;
-    const rows = document.querySelectorAll('#transactions-tbody tr');
-    rows.forEach(row => {
-      if (filter === 'all') {
-        row.style.display = '';
-      } else {
-        row.style.display = row.dataset.status === filter ? '' : 'none';
-      }
+      row.style.display = matchesSearch && matchesStatus && matchesDate ? '' : 'none';
     });
   }
 

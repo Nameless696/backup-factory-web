@@ -249,5 +249,23 @@
   "try_different_search": "Try a different search term",
 
   "shortcut_new_transaction": "New Transaction",
-  "shortcut_search": "Search"
+  "shortcut_search": "Search",
+
+  "quick_login_hint": "Quick Sign In (Tap a role)",
+  "qa_new_bill": "New Bill",
+  "qa_new_bill_sub": "Create invoice & print",
+  "qa_add_customer_sub": "Save or view buyer records",
+  "qa_view_stock_sub": "Check & update inventory",
+  "stat_today_sub": "Tap to see today's bills",
+  "stat_dues_sub": "Total money to collect",
+  "stat_low_stock_sub": "Items needing restock",
+  "stat_customers_sub": "Tap to view all buyers",
+  "settled": "Settled",
+  "filter_has_dues": "Has Dues",
+  "filter_frequent": "Frequent",
+  "full_paid": "Full Paid",
+  "half_paid": "Half",
+  "unpaid_credit": "Credit (0)",
+  "stock_left": "Left",
+  "stock_exceeded": "Exceeds stock!"
 }

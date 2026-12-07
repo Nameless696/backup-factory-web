@@ -24,7 +24,7 @@ const AdminPaymentsPage = (() => {
         const statusBadge = getStatusBadge(t.paymentStatus);
         const canPay = t.dueAmount > 0;
         return `
-          <tr data-status="${t.paymentStatus}">
+          <tr data-status="${t.paymentStatus}" data-date="${t.date}">
             <td data-label="${I18n.t('bill_no')}"><strong>${t.billNo}</strong></td>
             <td data-label="${I18n.t('customer')}">${customerMap[t.customerId] || '-'}</td>
             <td data-label="${I18n.t('date')}">${I18n.formatDate(t.date)}</td>
@@ -70,6 +70,13 @@ const AdminPaymentsPage = (() => {
         </div>
       </div>
 
+      <div class="date-filter-row" style="margin-bottom:16px;">
+        <button class="date-chip active" data-pay-date="all" data-i18n="date_all_time">${I18n.t('date_all_time')}</button>
+        <button class="date-chip" data-pay-date="today" data-i18n="date_today">${I18n.t('date_today')}</button>
+        <button class="date-chip" data-pay-date="week" data-i18n="date_this_week">${I18n.t('date_this_week')}</button>
+        <button class="date-chip" data-pay-date="month" data-i18n="date_this_month">${I18n.t('date_this_month')}</button>
+      </div>
+
       <div class="card">
         <div class="table-container">
           <table class="data-table responsive-cards">
@@ -108,6 +115,10 @@ const AdminPaymentsPage = (() => {
             <div class="form-group">
               <label class="form-label" data-i18n="payment_amount">Payment Amount</label>
               <input type="number" class="form-input" id="payment-amount-input" min="0" step="0.01" placeholder="0.00">
+              <div class="bill-preset-chips">
+                <button type="button" class="bill-preset-chip" data-modal-pay="full" data-i18n="full_paid">${I18n.t('full_paid')}</button>
+                <button type="button" class="bill-preset-chip" data-modal-pay="half" data-i18n="half_paid">${I18n.t('half_paid')}</button>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -126,10 +137,32 @@ const AdminPaymentsPage = (() => {
     container.addEventListener('click', handleClick);
 
     const searchInput = document.getElementById('payment-search');
-    if (searchInput) searchInput.addEventListener('input', handleSearch);
+    if (searchInput) searchInput.addEventListener('input', applyPaymentFilters);
 
     container.querySelectorAll('.filter-tab').forEach(tab => {
-      tab.addEventListener('click', () => handleFilter(tab));
+      tab.addEventListener('click', () => {
+        container.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        applyPaymentFilters();
+      });
+    });
+
+    container.querySelectorAll('[data-pay-date]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        container.querySelectorAll('[data-pay-date]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        applyPaymentFilters();
+      });
+    });
+
+    container.querySelectorAll('[data-modal-pay]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('payment-amount-input');
+        const maxDue = parseFloat(input?.max) || 0;
+        if (input) {
+          input.value = btn.dataset.modalPay === 'full' ? maxDue : Math.round(maxDue / 2);
+        }
+      });
     });
   }
 
@@ -231,27 +264,27 @@ const AdminPaymentsPage = (() => {
     Toast.success(I18n.t('export_success'));
   }
 
-  function handleSearch(e) {
-    const query = e.target.value.toLowerCase();
+  function applyPaymentFilters() {
+    const query = (document.getElementById('payment-search')?.value || '').toLowerCase();
+    const statusFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+    const dateFilter = document.querySelector('[data-pay-date].active')?.dataset.payDate || 'all';
+    const todayStr = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().split('T')[0];
+    const monthPrefix = todayStr.slice(0, 7);
+
     const rows = document.querySelectorAll('#payments-tbody tr');
     rows.forEach(row => {
-      const text = row.textContent.toLowerCase();
-      row.style.display = text.includes(query) ? '' : 'none';
-    });
-  }
+      if (!row.dataset.status) return;
+      const matchesSearch = row.textContent.toLowerCase().includes(query);
+      const matchesStatus = statusFilter === 'all' || row.dataset.status === statusFilter;
+      let matchesDate = true;
+      const d = row.dataset.date || '';
+      if (dateFilter === 'today') matchesDate = d === todayStr;
+      else if (dateFilter === 'week') matchesDate = d >= weekAgo && d <= todayStr;
+      else if (dateFilter === 'month') matchesDate = d.startsWith(monthPrefix);
 
-  function handleFilter(tab) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-
-    const filter = tab.dataset.filter;
-    const rows = document.querySelectorAll('#payments-tbody tr');
-    rows.forEach(row => {
-      if (filter === 'all') {
-        row.style.display = '';
-      } else {
-        row.style.display = row.dataset.status === filter ? '' : 'none';
-      }
+      row.style.display = matchesSearch && matchesStatus && matchesDate ? '' : 'none';
     });
   }
 

@@ -249,5 +249,23 @@
   "try_different_search": "फरक खोजशब्द प्रयोग गर्नुहोस्",
 
   "shortcut_new_transaction": "नयाँ कारोबार",
-  "shortcut_search": "खोज"
+  "shortcut_search": "खोज",
+
+  "quick_login_hint": "छिटो लग इन (थिच्नुहोस्)",
+  "qa_new_bill": "नयाँ बिल",
+  "qa_new_bill_sub": "बिल बनाउनुहोस् र छाप्नुहोस्",
+  "qa_add_customer_sub": "ग्राहक विवरण थप्नुहोस् र हेर्नुहोस्",
+  "qa_view_stock_sub": "स्टक हेर्नुहोस् र थप्नुहोस्",
+  "stat_today_sub": "आजको बिल हेर्न थिच्नुहोस्",
+  "stat_dues_sub": "उठाउन बाँकी कुल रकम",
+  "stat_low_stock_sub": "थप्नुपर्ने सामानहरू",
+  "stat_customers_sub": "सबै ग्राहक हेर्न थिच्नुहोस्",
+  "settled": "चुक्ता",
+  "filter_has_dues": "बाँकी छ",
+  "filter_frequent": "नियमित",
+  "full_paid": "पूरा भुक्तानी",
+  "half_paid": "आधा",
+  "unpaid_credit": "उधारो (०)",
+  "stock_left": "बाँकी",
+  "stock_exceeded": "स्टक भन्दा बढी!"
 }

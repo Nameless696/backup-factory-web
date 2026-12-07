@@ -46,9 +46,10 @@ const DashboardPage = (() => {
     if (frequentCustomers.length > 0) {
       const cards = frequentCustomers.map(c => {
         const stats = customerStats[c.id] || { totalPurchases: 0, pendingDues: 0, count: 0 };
+        const initials = c.name.split(' ').map(w => w.charAt(0)).slice(0, 2).join('').toUpperCase();
         return `
-          <div class="frequent-customer-card" data-action="view-customer-detail" data-customer-id="${c.id}">
-            <div class="fc-avatar">${c.name.split(' ').map(w => w.charAt(0)).slice(0, 2).join('').toUpperCase()}</div>
+          <div class="frequent-customer-card animate-stagger" data-action="view-customer-detail" data-customer-id="${c.id}">
+            <div class="fc-avatar">${initials}</div>
             <div class="fc-info">
               <div class="fc-name">${c.name}</div>
               <div class="fc-phone">${c.phone || '-'}</div>
@@ -60,10 +61,13 @@ const DashboardPage = (() => {
               </div>
               ${stats.pendingDues > 0 ? `
                 <div class="fc-stat due">
-                  <span class="fc-stat-label" data-i18n="pending_dues">${I18n.t('pending_dues')}</span>
-                  <span class="fc-stat-value">${I18n.formatCurrencyShort(stats.pendingDues)}</span>
+                  <span class="badge badge-danger" style="padding:2px 8px;font-size:0.7rem;">${I18n.t('due')}: ${I18n.formatCurrencyShort(stats.pendingDues)}</span>
                 </div>
-              ` : ''}
+              ` : `
+                <div class="fc-stat">
+                  <span class="badge badge-success" style="padding:2px 8px;font-size:0.7rem;">✓ <span data-i18n="settled">${I18n.t('settled')}</span></span>
+                </div>
+              `}
             </div>
           </div>
         `;
@@ -94,7 +98,7 @@ const DashboardPage = (() => {
       recentRowsHtml = recentTransactions.map(t => {
         const statusBadge = getStatusBadge(t.paymentStatus);
         return `
-          <tr>
+          <tr data-status="${t.paymentStatus}">
             <td data-label="${I18n.t('bill_no')}"><strong>${t.billNo}</strong></td>
             <td data-label="${I18n.t('date')}">${I18n.formatDate(t.date)}</td>
             <td data-label="${I18n.t('customer')}">${customerMap[t.customerId] || '-'}</td>
@@ -131,62 +135,71 @@ const DashboardPage = (() => {
         </div>
       ` : ''}
 
+      <div class="quick-actions">
+        <button class="quick-action-btn qa-transaction animate-stagger" id="btn-new-transaction-dashboard" data-action="nav" data-href="#/transactions?new=1">
+          <div class="qa-icon">🧾</div>
+          <div class="qa-text-group">
+            <span data-i18n="qa_new_bill">${I18n.t('qa_new_bill')}</span>
+            <span class="qa-sub" data-i18n="qa_new_bill_sub">${I18n.t('qa_new_bill_sub')}</span>
+          </div>
+        </button>
+        <button class="quick-action-btn qa-customer animate-stagger" data-action="nav" data-href="#/customers">
+          <div class="qa-icon">👥</div>
+          <div class="qa-text-group">
+            <span data-i18n="nav_customers">${I18n.t('nav_customers')}</span>
+            <span class="qa-sub" data-i18n="qa_add_customer_sub">${I18n.t('qa_add_customer_sub')}</span>
+          </div>
+        </button>
+        <button class="quick-action-btn qa-stock animate-stagger" data-action="nav" data-href="#/stock">
+          <div class="qa-icon">📦</div>
+          <div class="qa-text-group">
+            <span data-i18n="view_stock">${I18n.t('view_stock')}</span>
+            <span class="qa-sub" data-i18n="qa_view_stock_sub">${I18n.t('qa_view_stock_sub')}</span>
+          </div>
+        </button>
+      </div>
+
       <div class="stats-grid">
-        <div class="stat-card primary clickable-stat" data-action="stat-detail" data-stat="todays-sales">
+        <div class="stat-card primary clickable-stat animate-stagger" data-action="stat-detail" data-stat="todays-sales">
           <div class="stat-card-header">
             <div>
               <div class="stat-card-label" data-i18n="todays_sales">Today's Sales</div>
-              <div class="stat-card-value animate-value">${I18n.formatCurrencyShort(todaySales)}</div>
-              <div class="stat-card-hint" data-i18n="click_for_details">${I18n.t('click_for_details')}</div>
+              <div class="stat-card-value" data-countup="${todaySales}" data-format="currency">${I18n.formatCurrencyShort(todaySales)}</div>
+              <div class="stat-card-hint" data-i18n="stat_today_sub">${I18n.t('stat_today_sub')}</div>
             </div>
             <div class="stat-card-icon">💰</div>
           </div>
         </div>
-        <div class="stat-card danger clickable-stat" data-action="stat-detail" data-stat="pending-dues">
+        <div class="stat-card danger clickable-stat animate-stagger" data-action="stat-detail" data-stat="pending-dues">
           <div class="stat-card-header">
             <div>
               <div class="stat-card-label" data-i18n="pending_dues">Pending Dues</div>
-              <div class="stat-card-value animate-value">${I18n.formatCurrencyShort(pendingDues)}</div>
-              <div class="stat-card-hint" data-i18n="click_for_details">${I18n.t('click_for_details')}</div>
+              <div class="stat-card-value" data-countup="${pendingDues}" data-format="currency">${I18n.formatCurrencyShort(pendingDues)}</div>
+              <div class="stat-card-hint" data-i18n="stat_dues_sub">${I18n.t('stat_dues_sub')}</div>
             </div>
             <div class="stat-card-icon">📊</div>
           </div>
         </div>
-        <div class="stat-card warning clickable-stat" data-action="stat-detail" data-stat="low-stock">
+        <div class="stat-card warning clickable-stat animate-stagger" data-action="stat-detail" data-stat="low-stock">
           <div class="stat-card-header">
             <div>
               <div class="stat-card-label" data-i18n="low_stock_items">Low Stock Items</div>
-              <div class="stat-card-value animate-value">${I18n.formatNumber(lowStockCount)}</div>
-              <div class="stat-card-hint" data-i18n="click_for_details">${I18n.t('click_for_details')}</div>
+              <div class="stat-card-value" data-countup="${lowStockCount}" data-format="number">${I18n.formatNumber(lowStockCount)}</div>
+              <div class="stat-card-hint" data-i18n="stat_low_stock_sub">${I18n.t('stat_low_stock_sub')}</div>
             </div>
             <div class="stat-card-icon">📦</div>
           </div>
         </div>
-        <div class="stat-card success clickable-stat" data-action="stat-detail" data-stat="total-customers">
+        <div class="stat-card success clickable-stat animate-stagger" data-action="stat-detail" data-stat="total-customers">
           <div class="stat-card-header">
             <div>
               <div class="stat-card-label" data-i18n="total_customers">Total Customers</div>
-              <div class="stat-card-value animate-value">${I18n.formatNumber(totalCustomers)}</div>
-              <div class="stat-card-hint" data-i18n="click_for_details">${I18n.t('click_for_details')}</div>
+              <div class="stat-card-value" data-countup="${totalCustomers}" data-format="number">${I18n.formatNumber(totalCustomers)}</div>
+              <div class="stat-card-hint" data-i18n="stat_customers_sub">${I18n.t('stat_customers_sub')}</div>
             </div>
             <div class="stat-card-icon">👥</div>
           </div>
         </div>
-      </div>
-
-      <div class="quick-actions">
-        <button class="quick-action-btn qa-transaction" id="btn-new-transaction-dashboard" data-action="nav" data-href="#/transactions?new=1">
-          <div class="qa-icon">📝</div>
-          <span data-i18n="new_transaction">New Transaction</span>
-        </button>
-        <button class="quick-action-btn qa-customer" data-action="nav" data-href="#/customers">
-          <div class="qa-icon">👤</div>
-          <span data-i18n="add_customer">Add Customer</span>
-        </button>
-        <button class="quick-action-btn qa-stock" data-action="nav" data-href="#/stock">
-          <div class="qa-icon">📦</div>
-          <span data-i18n="view_stock">View Stock</span>
-        </button>
       </div>
 
       ${frequentCustomersHtml}
@@ -251,6 +264,8 @@ const DashboardPage = (() => {
   function afterRender() {
     const container = document.getElementById('page-container');
     if (!container) return;
+
+    window.animateCounters?.(container);
 
     container.addEventListener('click', (e) => {
       // Navigation buttons (fix: use dedicated handler)

@@ -31,12 +31,17 @@ const CustomersPage = (() => {
       rowsHtml = customers.map(c => {
         const stats = customerStats[c.id] || { totalPurchases: 0, pendingDues: 0 };
         return `
-          <tr class="clickable-row" data-action="view-customer" data-id="${c.id}">
+          <tr class="clickable-row" data-action="view-customer" data-id="${c.id}" data-has-due="${stats.pendingDues > 0 ? '1' : '0'}" data-frequent="${c.isFrequent ? '1' : '0'}">
             <td data-label="${I18n.t('customer_name')}"><strong>${c.name}</strong> ${c.isFrequent ? '<span class="badge badge-primary" style="font-size:0.65rem;padding:2px 6px;">★</span>' : ''}</td>
             <td data-label="${I18n.t('phone')}">${c.phone || '-'}</td>
             <td data-label="${I18n.t('pan_no')}">${c.panNo || '-'}</td>
             <td data-label="${I18n.t('total_purchases')}" class="customer-purchases">${I18n.formatCurrencyShort(stats.totalPurchases)}</td>
-            <td data-label="${I18n.t('pending_dues_col')}" class="${stats.pendingDues > 0 ? 'customer-dues' : 'customer-dues zero'}">${I18n.formatCurrencyShort(stats.pendingDues)}</td>
+            <td data-label="${I18n.t('pending_dues_col')}">
+              ${stats.pendingDues > 0
+                ? `<span class="badge badge-danger">${I18n.formatCurrencyShort(stats.pendingDues)}</span>`
+                : `<span class="badge badge-success">✓ <span data-i18n="settled">${I18n.t('settled')}</span></span>`
+              }
+            </td>
             <td>
               <div class="product-actions" onclick="event.stopPropagation()">
                 ${canEdit ? `<button class="btn btn-secondary btn-sm" data-action="edit-customer" data-id="${c.id}">✏️</button>` : ''}
@@ -67,6 +72,11 @@ const CustomersPage = (() => {
         <div class="search-bar">
           <span class="search-bar-icon">🔍</span>
           <input type="text" class="form-input" id="customer-search" data-i18n="search_customers" placeholder="Search customers...">
+        </div>
+        <div class="filter-tabs" id="customer-filter-tabs">
+          <button class="filter-tab active" data-cust-filter="all" data-i18n="filter_all">All</button>
+          <button class="filter-tab" data-cust-filter="dues" data-i18n="filter_has_dues">Has Dues</button>
+          <button class="filter-tab" data-cust-filter="frequent" data-i18n="filter_frequent">Frequent</button>
         </div>
       </div>
 
@@ -158,8 +168,16 @@ const CustomersPage = (() => {
 
     const searchInput = document.getElementById('customer-search');
     if (searchInput) {
-      searchInput.addEventListener('input', handleSearch);
+      searchInput.addEventListener('input', applyCustomerFilters);
     }
+
+    container.querySelectorAll('[data-cust-filter]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        container.querySelectorAll('[data-cust-filter]').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        applyCustomerFilters();
+      });
+    });
 
     // Close modals on overlay click
     const detailModal = document.getElementById('customer-detail-modal-page');
@@ -421,12 +439,17 @@ const CustomersPage = (() => {
     Router.navigate(window.location.hash);
   }
 
-  function handleSearch(e) {
-    const query = e.target.value.toLowerCase();
+  function applyCustomerFilters() {
+    const query = (document.getElementById('customer-search')?.value || '').toLowerCase();
+    const activeTab = document.querySelector('[data-cust-filter].active')?.dataset.custFilter || 'all';
     const rows = document.querySelectorAll('#customers-tbody tr');
     rows.forEach(row => {
-      const text = row.textContent.toLowerCase();
-      row.style.display = text.includes(query) ? '' : 'none';
+      if (!row.dataset.id) return;
+      const matchesSearch = row.textContent.toLowerCase().includes(query);
+      let matchesFilter = true;
+      if (activeTab === 'dues') matchesFilter = row.dataset.hasDue === '1';
+      else if (activeTab === 'frequent') matchesFilter = row.dataset.frequent === '1';
+      row.style.display = matchesSearch && matchesFilter ? '' : 'none';
     });
   }
 

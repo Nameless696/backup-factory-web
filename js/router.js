@@ -108,6 +108,10 @@ const Router = (() => {
         const html = await route.handler(params);
         if (pageContainer) {
           pageContainer.innerHTML = html;
+          // Re-trigger smooth page entrance animation
+          pageContainer.style.animation = 'none';
+          pageContainer.offsetHeight;
+          pageContainer.style.animation = '';
           // Apply translations after DOM insertion
           I18n.translatePage();
           // Call afterRender hook
@@ -125,6 +129,19 @@ const Router = (() => {
   function updateSidebarActive(hash) {
     document.querySelectorAll('.nav-item').forEach(item => {
       item.classList.remove('active');
+      const href = item.getAttribute('data-route');
+      if (href && hash.startsWith('#' + href)) {
+        item.classList.add('active');
+      }
+    });
+
+    const isNewTx = hash.includes('/transactions?new=1');
+    document.querySelectorAll('.mobile-nav-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.classList.contains('mnav-cta')) {
+        if (isNewTx) item.classList.add('active');
+        return;
+      }
       const href = item.getAttribute('data-route');
       if (href && hash.startsWith('#' + href)) {
         item.classList.add('active');

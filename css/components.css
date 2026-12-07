@@ -11,17 +11,18 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 42px;
   padding: 10px 20px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   border: 1px solid transparent;
   transition: all var(--transition-fast);
   white-space: nowrap;
   text-decoration: none;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .btn:hover {
@@ -30,7 +31,7 @@
 }
 
 .btn:active {
-  transform: translateY(0);
+  transform: scale(0.97);
   box-shadow: none;
 }
 
@@ -41,7 +42,7 @@
 }
 
 .btn-primary:hover {
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.32);
 }
 
 .btn-success {
@@ -51,7 +52,7 @@
 }
 
 .btn-success:hover {
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
 }
 
 .btn-warning {
@@ -67,7 +68,7 @@
 }
 
 .btn-danger:hover {
-  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3);
 }
 
 .btn-secondary {
@@ -92,12 +93,14 @@
 }
 
 .btn-sm {
+  min-height: 36px;
   padding: 7px 14px;
   font-size: var(--text-xs);
   border-radius: var(--radius-sm);
 }
 
 .btn-lg {
+  min-height: 50px;
   padding: 14px 28px;
   font-size: var(--text-base);
 }
@@ -167,13 +170,17 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 4px;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .stat-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
+}
+
+.stat-card:active {
+  transform: translateY(-1px) scale(0.99);
 }
 
 .stat-card.primary::before { background: linear-gradient(90deg, var(--primary-400), var(--primary-600)); }
@@ -322,9 +329,10 @@
 .form-select,
 .form-textarea {
   width: 100%;
+  min-height: 44px;
   padding: 11px 16px;
   background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-size: var(--text-sm);
@@ -336,8 +344,8 @@
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
-  border-color: var(--primary-400);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
 }
 
 .form-input::placeholder {
@@ -407,11 +415,11 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 12px;
+  gap: 6px;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 

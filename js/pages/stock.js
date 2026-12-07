@@ -26,16 +26,27 @@ const StockPage = (() => {
         const statusInfo = getStockStatusBadge(p.quantity);
         const categoryKey = `category_${p.category}`;
         const unitKey = `unit_${p.unit}`;
+        const fillPct = Math.min(100, Math.max(0, Math.round((p.quantity / 50) * 100)));
+        const meterClass = p.quantity <= 0 ? 'out' : p.quantity <= 10 ? 'low' : 'good';
         return `
           <tr>
             <td data-label="${I18n.t('product_name')}"><strong>${p.name}</strong></td>
             <td data-label="${I18n.t('category')}"><span data-i18n="${categoryKey}">${I18n.t(categoryKey)}</span></td>
-            <td data-label="${I18n.t('quantity')}">${I18n.formatNumber(p.quantity)} <span class="text-muted" data-i18n="${unitKey}">${I18n.t(unitKey)}</span></td>
+            <td data-label="${I18n.t('quantity')}">
+              <div class="stock-qty-wrap">
+                <div><strong>${I18n.formatNumber(p.quantity)}</strong> <span class="text-muted" data-i18n="${unitKey}">${I18n.t(unitKey)}</span></div>
+                <div class="stock-meter"><div class="stock-meter-fill ${meterClass}" style="width:${fillPct}%"></div></div>
+              </div>
+            </td>
             <td data-label="${I18n.t('price_rate')}">${I18n.formatCurrencyShort(p.price)}</td>
             <td data-label="${I18n.t('status')}">${statusInfo}</td>
             ${canAdjust ? `
-              <td>
+              <td data-label="${I18n.t('adjust_stock')}">
                 <div class="product-actions stock-adjust-actions">
+                  <div class="stock-bump-presets">
+                    <button class="btn-qty-chip" data-action="bump-stock" data-id="${p.id}" data-delta="1">+1</button>
+                    <button class="btn-qty-chip" data-action="bump-stock" data-id="${p.id}" data-delta="5">+5</button>
+                  </div>
                   <input type="number" class="quick-stock-input" data-id="${p.id}" placeholder="0" min="1" value="">
                   <button class="btn btn-success btn-sm" data-action="quick-add-stock" data-id="${p.id}" title="${I18n.t('add_stock')}">
                     <span>+</span>
@@ -212,6 +223,11 @@ const StockPage = (() => {
       case 'close-modal':
         closeProductModal();
         break;
+      case 'bump-stock': {
+        const btn = e.target.closest('[data-action]');
+        bumpStock(btn.dataset.id, parseInt(btn.dataset.delta));
+        break;
+      }
       case 'quick-add-stock':
         quickAddStock(e.target.closest('[data-action]').dataset.id);
         break;
@@ -293,6 +309,22 @@ const StockPage = (() => {
 
     setButtonLoading(saveBtn, false);
     closeProductModal();
+    Sync.updatePendingCount();
+    Router.navigate(window.location.hash);
+  }
+
+  async function bumpStock(productId, delta) {
+    const product = await appDb.products.get(parseInt(productId));
+    if (!product) return;
+    const newQty = Math.max(0, product.quantity + delta);
+    await appDb.products.update(parseInt(productId), {
+      quantity: newQty,
+      status: dbHelpers.getProductStatus(newQty),
+      syncStatus: 'pending',
+      updatedAt: new Date().toISOString()
+    });
+    await dbHelpers.addToSyncQueue('update', 'products', parseInt(productId));
+    Toast.success(`+${delta} ${I18n.t('success_stock_added')}`);
     Sync.updatePendingCount();
     Router.navigate(window.location.hash);
   }

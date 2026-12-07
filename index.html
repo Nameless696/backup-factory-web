@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Niranjan Plastic Udyog - Factory Management System for managing daily operations, billing, stock, and customer management.">
-  <meta name="theme-color" content="#6366f1">
+  <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <title>Niranjan Plastic Udyog</title>
 
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366f1'/><text x='50' y='65' font-size='45' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>NP</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f766e'/><text x='50' y='65' font-size='45' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>NP</text></svg>">
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="./css/index.css">
@@ -32,7 +32,7 @@
     }
     .app-loading .loading-logo {
       width: 64px; height: 64px;
-      background: linear-gradient(135deg, #818cf8, #6366f1);
+      background: linear-gradient(135deg, #0d9488, #0f766e);
       border-radius: 16px;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.6rem; font-weight: 800; color: white;
@@ -143,7 +143,7 @@
             <span class="sync-text" data-i18n="sync_online">Online</span>
           </div>
           <!-- Language Toggle -->
-          <button class="topbar-btn lang-toggle" id="btn-lang-toggle" title="Switch Language">ने</button>
+          <button class="topbar-btn lang-toggle" id="btn-lang-toggle" title="Switch Language">नेपाली</button>
           <!-- Theme Toggle -->
           <button class="topbar-btn" id="btn-theme-toggle" title="Toggle Theme">🌙</button>
         </div>
@@ -154,6 +154,30 @@
         <!-- Page content injected by router -->
       </div>
     </main>
+
+    <!-- Mobile Bottom Navigation (for phone/tablet staff use) -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+      <a class="mobile-nav-item active" href="#/dashboard" data-route="/dashboard">
+        <span class="mnav-icon">🏠</span>
+        <span data-i18n="nav_dashboard">Home</span>
+      </a>
+      <a class="mobile-nav-item" href="#/stock" data-route="/stock">
+        <span class="mnav-icon">📦</span>
+        <span data-i18n="nav_stock">Stock</span>
+      </a>
+      <a class="mobile-nav-item mnav-cta" href="#/transactions?new=1" data-route="/transactions">
+        <span class="mnav-icon">➕</span>
+        <span data-i18n="qa_new_bill">New Bill</span>
+      </a>
+      <a class="mobile-nav-item" href="#/customers" data-route="/customers">
+        <span class="mnav-icon">👥</span>
+        <span data-i18n="nav_customers">Buyers</span>
+      </a>
+      <a class="mobile-nav-item" href="#/admin/payments" data-route="/admin/payments" id="mobile-admin-nav">
+        <span class="mnav-icon">💳</span>
+        <span data-i18n="nav_admin_payments">Payments</span>
+      </a>
+    </nav>
   </div>
 
   <!-- Toast Container -->

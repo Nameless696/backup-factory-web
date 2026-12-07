@@ -179,12 +179,39 @@ function updateSidebarUser() {
   if (roleEl) roleEl.textContent = I18n.t(user.role === 'admin' ? 'role_admin' : 'role_staff');
   if (avatarEl) avatarEl.textContent = Auth.getInitials();
 
-  // Show/hide admin nav
+  // Show/hide admin nav (sidebar + mobile bottom nav)
   const adminNav = document.getElementById('admin-nav-section');
   if (adminNav) {
     adminNav.style.display = user.role === 'admin' ? 'block' : 'none';
   }
+  const mobileAdminNav = document.getElementById('mobile-admin-nav');
+  if (mobileAdminNav) {
+    mobileAdminNav.style.display = user.role === 'admin' ? 'flex' : 'none';
+  }
 }
+
+// Smooth number count-up animation for KPI stat cards
+window.animateCounters = function (root = document) {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('[data-countup]').forEach(el => {
+    const target = parseFloat(el.dataset.countup) || 0;
+    const isCurrency = el.dataset.format === 'currency';
+    if (prefersReduced || target === 0) {
+      el.textContent = isCurrency ? I18n.formatCurrencyShort(target) : I18n.formatNumber(target);
+      return;
+    }
+    const duration = 420;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(target * eased);
+      el.textContent = isCurrency ? I18n.formatCurrencyShort(current) : I18n.formatNumber(current);
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+};
 
 function applyTheme() {
   const savedTheme = localStorage.getItem('app_theme') || 'light';
