@@ -283,8 +283,8 @@ const TransactionsPage = (() => {
                 <input type="tel" class="form-input" id="inline-cust-phone">
               </div>
               <div class="form-group">
-                <label class="form-label"><span data-i18n="pan_no">PAN No.</span> <span style="color:var(--danger-500);">*</span></label>
-                <input type="text" class="form-input" id="inline-cust-pan" required>
+                <label class="form-label" data-i18n="pan_no">PAN No.</label>
+                <input type="text" class="form-input" id="inline-cust-pan">
               </div>
             </div>
             <div class="form-group">
@@ -745,7 +745,7 @@ const TransactionsPage = (() => {
     const panNo = document.getElementById('inline-cust-pan')?.value.trim();
     const address = document.getElementById('inline-cust-address')?.value.trim() || '';
 
-    if (!name || !panNo) {
+    if (!name) {
       Toast.warning(I18n.t('error_fill_required'));
       return;
     }

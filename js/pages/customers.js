@@ -120,8 +120,8 @@ const CustomersPage = (() => {
                   <input type="tel" class="form-input" id="customer-phone">
                 </div>
                 <div class="form-group">
-                  <label class="form-label"><span data-i18n="pan_no">PAN No.</span> <span style="color:var(--danger-500);">*</span></label>
-                  <input type="text" class="form-input" id="customer-pan" required>
+                  <label class="form-label" data-i18n="pan_no">PAN No.</label>
+                  <input type="text" class="form-input" id="customer-pan">
                 </div>
               </div>
               <div class="form-group">
@@ -392,7 +392,7 @@ const CustomersPage = (() => {
     const address = document.getElementById('customer-address')?.value.trim() || '';
     const editId = document.getElementById('customer-edit-id').value;
 
-    if (!name || !panNo) {
+    if (!name) {
       Toast.warning(I18n.t('error_fill_required'));
       return;
     }
