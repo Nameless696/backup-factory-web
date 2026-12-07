@@ -11,6 +11,7 @@ const StockPage = (() => {
     const canAdjust = Auth.hasPermission('adjust_stock');
     const canEdit = Auth.hasPermission('edit_product');
     const canAdd = Auth.hasPermission('add_product');
+    const canViewValue = Auth.hasPermission('view_financial_stats');
 
     // Status counts
     const inStock = products.filter(p => p.quantity > 10).length;
@@ -86,10 +87,12 @@ const StockPage = (() => {
       </div>
 
       <div class="stock-status-bar">
+        ${canViewValue ? `
         <div class="stock-status-chip">
           <span class="badge badge-primary"><span class="badge-dot"></span> <span data-i18n="total_stock_value">${I18n.t('total_stock_value')}</span></span>
           <span class="count">${I18n.formatCurrencyShort(totalValue)}</span>
         </div>
+        ` : ''}
         <div class="stock-status-chip">
           <span class="badge badge-success"><span class="badge-dot"></span> <span data-i18n="in_stock">In Stock</span></span>
           <span class="count">${I18n.formatNumber(inStock)}</span>

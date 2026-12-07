@@ -2,7 +2,7 @@
 // SERVICE WORKER — Cache-First for Static Assets
 // ============================================
 
-const CACHE_NAME = 'np-factory-v8';
+const CACHE_NAME = 'np-factory-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -20,8 +20,10 @@ const STATIC_ASSETS = [
   './js/router.js',
   './js/app.js',
   './js/pages/login.js',
+  './js/pages/buyer.js',
   './js/pages/dashboard.js',
   './js/pages/stock.js',
+  './js/pages/preorders.js',
   './js/pages/customers.js',
   './js/pages/transactions.js',
   './js/pages/receipt.js',

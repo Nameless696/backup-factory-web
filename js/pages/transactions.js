@@ -6,6 +6,7 @@
 const TransactionsPage = (() => {
   let billItems = [];
   let showForm = false;
+  let activePreorderId = null;
 
   async function render() {
     // Check if we should show form directly
@@ -13,7 +14,7 @@ const TransactionsPage = (() => {
     showForm = urlParams.get('new') === '1';
 
     if (showForm) {
-      return await renderForm();
+      return await renderForm(urlParams);
     }
     return await renderList();
   }
@@ -152,13 +153,30 @@ const TransactionsPage = (() => {
     `;
   }
 
-  async function renderForm() {
+  async function renderForm(urlParams) {
     billItems = [{ productId: '', qty: 1, rate: 0, total: 0 }];
+    activePreorderId = null;
+    let preselectCustomerId = urlParams?.get('customer') ? parseInt(urlParams.get('customer')) : null;
+    const preorderParam = urlParams?.get('preorder') ? parseInt(urlParams.get('preorder')) : null;
+
+    if (preorderParam) {
+      const po = await appDb.preorders.get(preorderParam);
+      if (po && Array.isArray(po.items) && po.items.length > 0) {
+        activePreorderId = po.id;
+        billItems = po.items.map(i => ({
+          productId: i.productId,
+          qty: i.qty,
+          rate: i.price,
+          total: i.qty * i.price
+        }));
+      }
+    }
+
     const customers = await appDb.customers.toArray();
     const products = await appDb.products.toArray();
 
     const customerOptions = customers.map(c =>
-      `<option value="${c.id}" data-phone="${(c.phone || '').replace(/"/g, '&quot;')}" data-address="${(c.address || '').replace(/"/g, '&quot;')}">${c.name}</option>`
+      `<option value="${c.id}" ${preselectCustomerId === c.id ? 'selected' : ''} data-phone="${(c.phone || '').replace(/"/g, '&quot;')}" data-address="${(c.address || '').replace(/"/g, '&quot;')}">${c.name}</option>`
     ).join('');
 
     const nextBillNo = await dbHelpers.generateBillNo();
@@ -737,6 +755,17 @@ const TransactionsPage = (() => {
           updatedAt: new Date().toISOString()
         });
       }
+    }
+
+    // Mark linked pre-order as completed if converted from Pre-Orders
+    if (activePreorderId) {
+      await appDb.preorders.update(activePreorderId, {
+        status: 'completed',
+        syncStatus: 'pending',
+        updatedAt: new Date().toISOString()
+      });
+      await dbHelpers.addToSyncQueue('update', 'preorders', activePreorderId);
+      activePreorderId = null;
     }
 
     setButtonLoading(saveBtn, false);

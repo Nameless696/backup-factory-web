@@ -12,6 +12,7 @@ const CustomersPage = (() => {
     const canEdit = Auth.hasPermission('edit_customer');
     const canDelete = Auth.hasPermission('delete_customer');
     const canAdd = Auth.hasPermission('add_customer');
+    const showActions = canEdit || canDelete;
 
     // Compute per-customer stats
     const customerStats = {};
@@ -26,7 +27,7 @@ const CustomersPage = (() => {
 
     let rowsHtml = '';
     if (customers.length === 0) {
-      rowsHtml = `<tr><td colspan="7" class="table-empty"><div class="table-empty-icon">👥</div><span data-i18n="no_customers">No customers yet</span></td></tr>`;
+      rowsHtml = `<tr><td colspan="${showActions ? 7 : 6}" class="table-empty"><div class="table-empty-icon">👥</div><span data-i18n="no_customers">No customers yet</span></td></tr>`;
     } else {
       rowsHtml = customers.map(c => {
         const stats = customerStats[c.id] || { totalPurchases: 0, pendingDues: 0 };
@@ -43,12 +44,14 @@ const CustomersPage = (() => {
                 : `<span class="badge badge-success">✓ <span data-i18n="settled">${I18n.t('settled')}</span></span>`
               }
             </td>
+            ${showActions ? `
             <td data-label="">
               <div class="product-actions">
                 ${canEdit ? `<button class="btn btn-secondary btn-sm" data-action="edit-customer" data-id="${c.id}">✏️</button>` : ''}
                 ${canDelete ? `<button class="btn btn-danger btn-sm" data-action="delete-customer" data-id="${c.id}">🗑️</button>` : ''}
               </div>
             </td>
+            ` : ''}
           </tr>
         `;
       }).join('');
@@ -92,7 +95,7 @@ const CustomersPage = (() => {
                 <th data-i18n="customer_address">Address</th>
                 <th data-i18n="total_purchases">Total Purchases</th>
                 <th data-i18n="pending_dues_col">Pending Dues</th>
-                <th data-i18n="actions">Actions</th>
+                ${showActions ? `<th data-i18n="actions">Actions</th>` : ''}
               </tr>
             </thead>
             <tbody id="customers-tbody">

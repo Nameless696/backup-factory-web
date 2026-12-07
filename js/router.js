@@ -75,17 +75,20 @@ const Router = (() => {
     const loginLayout = document.getElementById('login-layout');
     const pageContainer = document.getElementById('page-container');
 
-    if (route.path === '/login') {
+    if (route.path === '/login' || route.path === '/buyer') {
       if (appLayout) appLayout.style.display = 'none';
-      if (loginLayout) loginLayout.style.display = 'flex';
-      // Render login into login layout
+      if (loginLayout) {
+        loginLayout.style.display = route.path === '/buyer' ? 'block' : 'flex';
+        loginLayout.classList.toggle('buyer-mode', route.path === '/buyer');
+      }
+      // Render public screen into login layout
       try {
         const html = await route.handler(params);
         if (loginLayout) loginLayout.innerHTML = html;
         I18n.translatePage();
         route.afterRender?.(params);
       } catch (e) {
-        console.error('Router: Error rendering login', e);
+        console.error('Router: Error rendering public route', e);
       }
     } else {
       if (loginLayout) loginLayout.style.display = 'none';

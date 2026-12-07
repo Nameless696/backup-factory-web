@@ -21,6 +21,9 @@ const DashboardPage = (() => {
     const lowStockCount = products.filter(p => p.quantity <= 10).length;
 
     const totalCustomers = await appDb.customers.count();
+    const allPreorders = await appDb.preorders.toArray();
+    const activePreorderCount = allPreorders.filter(o => o.status === 'pending' || o.status === 'in_production' || o.status === 'ready').length;
+    const canViewMoney = Auth.hasPermission('view_financial_stats');
 
     // Frequent customers
     const customers = await appDb.customers.toArray();
@@ -55,6 +58,7 @@ const DashboardPage = (() => {
               <div class="fc-phone">${c.phone || '-'}</div>
             </div>
             <div class="fc-stats">
+              ${canViewMoney ? `
               <div class="fc-stat">
                 <span class="fc-stat-label" data-i18n="total_purchases">${I18n.t('total_purchases')}</span>
                 <span class="fc-stat-value">${I18n.formatCurrencyShort(stats.totalPurchases)}</span>
@@ -67,6 +71,12 @@ const DashboardPage = (() => {
                 <div class="fc-stat">
                   <span class="badge badge-success" style="padding:2px 8px;font-size:0.7rem;">✓ <span data-i18n="settled">${I18n.t('settled')}</span></span>
                 </div>
+              `}
+              ` : `
+              <div class="fc-stat">
+                <span class="fc-stat-label" data-i18n="transaction_count">${I18n.t('transaction_count')}</span>
+                <span class="fc-stat-value">${I18n.formatNumber(stats.count)}</span>
+              </div>
               `}
             </div>
           </div>
@@ -160,6 +170,7 @@ const DashboardPage = (() => {
       </div>
 
       <div class="stats-grid">
+        ${canViewMoney ? `
         <div class="stat-card primary clickable-stat animate-stagger" data-action="stat-detail" data-stat="todays-sales">
           <div class="stat-card-header">
             <div>
@@ -180,6 +191,28 @@ const DashboardPage = (() => {
             <div class="stat-card-icon">📊</div>
           </div>
         </div>
+        ` : `
+        <div class="stat-card primary clickable-stat animate-stagger" data-action="nav" data-href="#/transactions">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label" data-i18n="todays_bills_count">${I18n.t('todays_bills_count')}</div>
+              <div class="stat-card-value" data-countup="${todayTransactions.length}" data-format="number">${I18n.formatNumber(todayTransactions.length)}</div>
+              <div class="stat-card-hint" data-i18n="stat_bills_sub">${I18n.t('stat_bills_sub')}</div>
+            </div>
+            <div class="stat-card-icon">🧾</div>
+          </div>
+        </div>
+        <div class="stat-card danger clickable-stat animate-stagger" data-action="nav" data-href="#/preorders">
+          <div class="stat-card-header">
+            <div>
+              <div class="stat-card-label" data-i18n="pending_preorders_stat">${I18n.t('pending_preorders_stat')}</div>
+              <div class="stat-card-value" data-countup="${activePreorderCount}" data-format="number">${I18n.formatNumber(activePreorderCount)}</div>
+              <div class="stat-card-hint" data-i18n="stat_preorders_sub">${I18n.t('stat_preorders_sub')}</div>
+            </div>
+            <div class="stat-card-icon">⏳</div>
+          </div>
+        </div>
+        `}
         <div class="stat-card warning clickable-stat animate-stagger" data-action="stat-detail" data-stat="low-stock">
           <div class="stat-card-header">
             <div>

@@ -16,6 +16,12 @@
     titleKey: 'login_title'
   });
 
+  Router.addRoute('/buyer', BuyerPage.render, {
+    afterRender: BuyerPage.afterRender,
+    requiresAuth: false,
+    titleKey: 'buyer_portal_title'
+  });
+
   Router.addRoute('/dashboard', DashboardPage.render, {
     afterRender: DashboardPage.afterRender,
     requiresAuth: true,
@@ -26,6 +32,12 @@
     afterRender: StockPage.afterRender,
     requiresAuth: true,
     titleKey: 'stock_title'
+  });
+
+  Router.addRoute('/preorders', PreordersPage.render, {
+    afterRender: PreordersPage.afterRender,
+    requiresAuth: true,
+    titleKey: 'preorders_title'
   });
 
   Router.addRoute('/customers', CustomersPage.render, {

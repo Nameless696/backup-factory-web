@@ -18,12 +18,13 @@ const Auth = (() => {
       'add_product', 'edit_product', 'delete_product', 'adjust_stock',
       'add_customer', 'edit_customer', 'delete_customer',
       'view_admin_payments', 'record_payment', 'quick_edit_payment',
-      'view_analytics', 'view_customer_detail', 'view_dashboard_detail'
+      'view_analytics', 'view_customer_detail', 'view_dashboard_detail',
+      'view_financial_stats', 'manage_preorders', 'delete_preorder'
     ],
     staff: [
       'view_dashboard', 'view_stock', 'view_customers', 'view_transactions',
       'create_transaction', 'view_customer_detail',
-      'add_customer'
+      'add_customer', 'manage_preorders'
     ]
   };
 

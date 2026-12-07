@@ -47,6 +47,9 @@ const LoginPage = (() => {
               👷 <span data-i18n="role_staff">${I18n.t('role_staff')}</span>
             </button>
           </div>
+          <a href="#/buyer" class="buyer-portal-link-btn">
+            <span>🛒</span> <span data-i18n="buyer_portal_btn">${I18n.t('buyer_portal_btn')}</span>
+          </a>
         </div>
       </div>
     `;
