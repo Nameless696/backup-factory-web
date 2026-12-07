@@ -331,6 +331,16 @@ const CustomersPage = (() => {
       </div>
 
       <div class="cdp-section">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.printCustomerKhata(${customer.id})">
+            🖨️ <span data-i18n="print_khata">${I18n.t('print_khata')}</span>
+          </button>
+          ${pendingDues > 0 ? `
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="window.sendCustomerDueWhatsapp(${customer.id})">
+              📲 <span data-i18n="send_due_whatsapp">${I18n.t('send_due_whatsapp')}</span>
+            </button>
+          ` : ''}
+        </div>
         <h4 data-i18n="most_purchased_items">${I18n.t('most_purchased_items')}</h4>
         <div class="top-items-list">
           ${topItemsHtml}
@@ -457,6 +467,66 @@ const CustomersPage = (() => {
       row.style.display = matchesSearch && matchesFilter ? '' : 'none';
     });
   }
+
+  window.printCustomerKhata = async function (customerId) {
+    const customer = await appDb.customers.get(customerId);
+    if (!customer) return;
+    const allTx = await appDb.transactions.toArray();
+    const list = allTx.filter(t => t.customerId === customerId).sort((a, b) => b.date.localeCompare(a.date));
+    const totalPurchases = list.reduce((s, t) => s + (t.totalAmount || 0), 0);
+    const totalPaid = list.reduce((s, t) => s + (t.paidAmount || 0), 0);
+    const totalDue = list.reduce((s, t) => s + (t.dueAmount || 0), 0);
+
+    const rows = list.map(t => `
+      <tr>
+        <td>#${t.billNo}</td>
+        <td>${I18n.formatDate(t.date)}</td>
+        <td style="text-align:right;">${I18n.formatCurrencyShort(t.totalAmount)}</td>
+        <td style="text-align:right;">${I18n.formatCurrencyShort(t.paidAmount)}</td>
+        <td style="text-align:right;color:${t.dueAmount > 0 ? '#be123c' : '#15803d'};font-weight:700;">${I18n.formatCurrencyShort(t.dueAmount)}</td>
+      </tr>
+    `).join('');
+
+    const win = window.open('', '_blank', 'width=820,height=700');
+    if (!win) return;
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${I18n.t('khata_statement')} - ${customer.name}</title>
+      <style>
+        body{font-family:sans-serif;padding:28px;color:#111;}
+        h1{margin:0;font-size:20px;} p{margin:4px 0;color:#555;font-size:13px;}
+        .meta{margin:16px 0;padding:12px;background:#f8f8f8;border:1px solid #ddd;border-radius:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+        table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}
+        th,td{border:1px solid #ccc;padding:8px 10px;text-align:left;}
+        th{background:#f1f1f1;}
+        tfoot td{font-weight:700;background:#f9f9f9;}
+      </style></head><body>
+      <h1>${I18n.t('app_name_full')}</h1>
+      <p>${I18n.t('address')} · ${I18n.t('pan_label')}: ${I18n.t('pan_number')}</p>
+      <div class="meta">
+        <div><strong>${I18n.t('customer')}:</strong> ${customer.name}<br>${customer.phone ? `📞 ${customer.phone}` : ''} ${customer.address ? `· 📍 ${customer.address}` : ''}</div>
+        <div><strong>${I18n.t('khata_statement')}</strong><br>${I18n.formatDate(new Date().toISOString().split('T')[0])}</div>
+      </div>
+      <table>
+        <thead><tr><th>${I18n.t('bill_no')}</th><th>${I18n.t('date')}</th><th style="text-align:right;">${I18n.t('total_amount')}</th><th style="text-align:right;">${I18n.t('paid_amount')}</th><th style="text-align:right;">${I18n.t('due_amount')}</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="5">No transactions</td></tr>'}</tbody>
+        <tfoot><tr><td colspan="2">${I18n.t('grand_total')}</td><td style="text-align:right;">${I18n.formatCurrencyShort(totalPurchases)}</td><td style="text-align:right;">${I18n.formatCurrencyShort(totalPaid)}</td><td style="text-align:right;color:#be123c;">${I18n.formatCurrencyShort(totalDue)}</td></tr></tfoot>
+      </table>
+      <script>window.onload=function(){window.print();}</script></body></html>`);
+    win.document.close();
+  };
+
+  window.sendCustomerDueWhatsapp = async function (customerId) {
+    const customer = await appDb.customers.get(customerId);
+    if (!customer) return;
+    const allTx = await appDb.transactions.toArray();
+    const dueList = allTx.filter(t => t.customerId === customerId && t.dueAmount > 0);
+    const totalDue = dueList.reduce((s, t) => s + t.dueAmount, 0);
+    const billsText = dueList.map(t => `#${t.billNo} (${I18n.formatDate(t.date)}): Rs.${t.dueAmount}`).join('%0A');
+    const msg = `*${I18n.t('app_name')}*%0A${I18n.t('customer')}: ${customer.name}%0A%0A${I18n.t('pending_dues')}: *Rs.${totalDue}*%0A${billsText}`;
+    const digits = (customer.phone || '').replace(/\D/g, '');
+    const waPhone = digits.length === 10 && (digits.startsWith('98') || digits.startsWith('97')) ? `977${digits}` : digits;
+    const url = waPhone ? `https://wa.me/${waPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    window.open(url, '_blank');
+  };
 
   return { render, afterRender };
 })();

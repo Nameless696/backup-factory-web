@@ -9,6 +9,18 @@ const I18n = (() => {
 
   const NEPALI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
 
+  // Bikram Sambat (BS) month day counts (2080 BS - 2085 BS, anchored at 2080-01-01 = 2023-04-14 AD)
+  const BS_CALENDAR = {
+    2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+    2081: [31, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+    2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+    2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+    2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+    2085: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30]
+  };
+  const BS_MONTHS_EN = ['Baishakh', 'Jestha', 'Ashad', 'Shrawan', 'Bhadra', 'Ashoj', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
+  const BS_MONTHS_NE = ['वैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कार्तिक', 'मंसिर', 'पुस', 'माघ', 'फागुन', 'चैत'];
+
   async function init() {
     try {
       const [enRes, neRes] = await Promise.all([
@@ -167,16 +179,56 @@ const I18n = (() => {
     return numberToWordsEnglish(num);
   }
 
-  // Format date
+  // Convert YYYY-MM-DD (AD) to Bikram Sambat (BS)
+  function adToBs(dateStr) {
+    if (!dateStr) return null;
+    const parts = String(dateStr).split('-');
+    if (parts.length !== 3) return null;
+    const adUtc = Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    const anchorUtc = Date.UTC(2023, 3, 14); // 2023-04-14 = 2080-01-01 BS
+    let diffDays = Math.floor((adUtc - anchorUtc) / 86400000);
+    if (diffDays < 0) return null;
+
+    for (let y = 2080; y <= 2085; y++) {
+      const months = BS_CALENDAR[y];
+      for (let m = 0; m < 12; m++) {
+        if (diffDays < months[m]) {
+          return {
+            year: y,
+            month: m + 1,
+            day: diffDays + 1,
+            monthNameEn: BS_MONTHS_EN[m],
+            monthNameNe: BS_MONTHS_NE[m]
+          };
+        }
+        diffDays -= months[m];
+      }
+    }
+    return null;
+  }
+
+  function formatBsDate(dateStr) {
+    const bs = adToBs(dateStr);
+    if (!bs) return '';
+    if (currentLang === 'ne') {
+      return `${toNepaliDigits(bs.year)} ${bs.monthNameNe} ${toNepaliDigits(bs.day)}`;
+    }
+    return `${bs.monthNameEn} ${bs.day}, ${bs.year} BS`;
+  }
+
+  // Format date (uses real Nepali BS date when lang is 'ne')
   function formatDate(dateStr) {
     if (!dateStr) return '';
-    const d = new Date(dateStr);
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    const formatted = d.toLocaleDateString('en-US', options);
     if (currentLang === 'ne') {
-      return toNepaliDigits(formatted);
+      const bsStr = formatBsDate(dateStr);
+      if (bsStr) return bsStr;
     }
-    return formatted;
+    const parts = String(dateStr).split('-');
+    const d = parts.length === 3
+      ? new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10))
+      : new Date(dateStr);
+    const formatted = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return currentLang === 'ne' ? toNepaliDigits(formatted) : formatted;
   }
 
   return {
@@ -190,6 +242,8 @@ const I18n = (() => {
     formatCurrencyShort,
     amountInWords,
     formatDate,
+    formatBsDate,
+    adToBs,
     toNepaliDigits
   };
 })();

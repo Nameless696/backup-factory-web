@@ -29,9 +29,19 @@ const StockPage = (() => {
         const unitKey = `unit_${p.unit}`;
         const fillPct = Math.min(100, Math.max(0, Math.round((p.quantity / 50) * 100)));
         const meterClass = p.quantity <= 0 ? 'out' : p.quantity <= 10 ? 'low' : 'good';
+        const DEFAULT_ICONS = { pipes: '🚰', containers: '🪣', sheets: '🧻', bags: '🛍️', bottles: '🧴', other: '⚙️' };
+        const icon = p.icon || DEFAULT_ICONS[p.category] || '📦';
+        const thumbHtml = p.photo
+          ? `<img src="${p.photo}" alt="" class="stock-row-thumb">`
+          : `<span class="stock-row-icon">${icon}</span>`;
         return `
           <tr>
-            <td data-label="${I18n.t('product_name')}"><strong>${p.name}</strong></td>
+            <td data-label="${I18n.t('product_name')}">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${thumbHtml}
+                <strong>${p.name}</strong>
+              </div>
+            </td>
             <td data-label="${I18n.t('category')}"><span data-i18n="${categoryKey}">${I18n.t(categoryKey)}</span></td>
             <td data-label="${I18n.t('quantity')}">
               <div class="stock-qty-wrap">
@@ -182,6 +192,28 @@ const StockPage = (() => {
                   <input type="number" class="form-input" id="product-quantity" min="0" required>
                 </div>
               </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="product_icon_photo">${I18n.t('product_icon_photo')}</label>
+                <input type="hidden" id="product-icon" value="">
+                <input type="hidden" id="product-photo-data" value="">
+                <div class="icon-picker-row" id="product-icon-picker">
+                  <button type="button" class="icon-choice-btn" data-pick-icon="🚰">🚰</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="🪣">🪣</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="🧻">🧻</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="🛍️">🛍️</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="🧴">🧴</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="⚙️">⚙️</button>
+                  <button type="button" class="icon-choice-btn" data-pick-icon="📦">📦</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    📷 <span data-i18n="upload_photo">${I18n.t('upload_photo')}</span>
+                    <input type="file" id="product-photo-input" accept="image/*" style="display:none;">
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-photo" style="display:none;" data-i18n="clear_photo">${I18n.t('clear_photo')}</button>
+                  <img id="product-photo-preview" src="" alt="" class="stock-row-thumb" style="display:none;width:44px;height:44px;">
+                </div>
+              </div>
             </form>
           </div>
           <div class="modal-footer">
@@ -205,6 +237,55 @@ const StockPage = (() => {
     if (searchInput) {
       searchInput.addEventListener('input', handleSearch);
     }
+
+    // Icon picker inside product modal
+    container.querySelectorAll('[data-pick-icon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('[data-pick-icon]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const hiddenIcon = document.getElementById('product-icon');
+        if (hiddenIcon) hiddenIcon.value = btn.dataset.pickIcon;
+      });
+    });
+
+    // Photo compression upload
+    const photoInput = document.getElementById('product-photo-input');
+    if (photoInput) {
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 220;
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('product-photo-data').value = dataUrl;
+            const prev = document.getElementById('product-photo-preview');
+            const clr = document.getElementById('btn-clear-photo');
+            if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+            if (clr) clr.style.display = 'inline-flex';
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('btn-clear-photo')?.addEventListener('click', () => {
+      document.getElementById('product-photo-data').value = '';
+      document.getElementById('product-photo-input').value = '';
+      const prev = document.getElementById('product-photo-preview');
+      const clr = document.getElementById('btn-clear-photo');
+      if (prev) { prev.src = ''; prev.style.display = 'none'; }
+      if (clr) clr.style.display = 'none';
+    });
   }
 
   function handleClick(e) {
@@ -251,6 +332,10 @@ const StockPage = (() => {
     const title = document.getElementById('product-modal-title');
     const editId = document.getElementById('product-edit-id');
 
+    const prev = document.getElementById('product-photo-preview');
+    const clr = document.getElementById('btn-clear-photo');
+    document.querySelectorAll('[data-pick-icon]').forEach(b => b.classList.remove('active'));
+
     if (product) {
       title.setAttribute('data-i18n', 'edit_product');
       title.textContent = I18n.t('edit_product');
@@ -260,11 +345,30 @@ const StockPage = (() => {
       document.getElementById('product-unit').value = product.unit;
       document.getElementById('product-price').value = product.price;
       document.getElementById('product-quantity').value = product.quantity;
+      document.getElementById('product-icon').value = product.icon || '';
+      document.getElementById('product-photo-data').value = product.photo || '';
+      if (product.icon) {
+        document.querySelector(`[data-pick-icon="${product.icon}"]`)?.classList.add('active');
+      }
+      if (product.photo && prev && clr) {
+        prev.src = product.photo;
+        prev.style.display = 'block';
+        clr.style.display = 'inline-flex';
+      } else if (prev && clr) {
+        prev.style.display = 'none';
+        clr.style.display = 'none';
+      }
     } else {
       title.setAttribute('data-i18n', 'add_product');
       title.textContent = I18n.t('add_product');
       editId.value = '';
       document.getElementById('product-form').reset();
+      document.getElementById('product-icon').value = '';
+      document.getElementById('product-photo-data').value = '';
+      if (prev && clr) {
+        prev.style.display = 'none';
+        clr.style.display = 'none';
+      }
     }
 
     modal.classList.add('active');
@@ -283,6 +387,8 @@ const StockPage = (() => {
     const unit = document.getElementById('product-unit').value;
     const price = parseFloat(document.getElementById('product-price').value) || 0;
     const quantity = parseInt(document.getElementById('product-quantity').value) || 0;
+    const icon = document.getElementById('product-icon')?.value || '';
+    const photo = document.getElementById('product-photo-data')?.value || '';
     const editId = document.getElementById('product-edit-id').value;
 
     if (!name || price <= 0) {
@@ -296,14 +402,14 @@ const StockPage = (() => {
 
     if (editId) {
       await appDb.products.update(parseInt(editId), {
-        name, category, unit, price, quantity, status,
+        name, category, unit, price, quantity, status, icon, photo,
         syncStatus: 'pending', updatedAt: now
       });
       await dbHelpers.addToSyncQueue('update', 'products', parseInt(editId));
       Toast.success(I18n.t('success_product_updated'));
     } else {
       const id = await appDb.products.add({
-        name, category, unit, price, quantity, status,
+        name, category, unit, price, quantity, status, icon, photo,
         syncStatus: 'pending', updatedAt: now
       });
       await dbHelpers.addToSyncQueue('create', 'products', id);

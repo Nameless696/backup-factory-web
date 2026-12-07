@@ -8,6 +8,7 @@ const BuyerPage = (() => {
   let activeTab = 'catalog'; // 'catalog' | 'track'
   let activeCategory = 'all';
   let searchQuery = '';
+  let lastSubmittedOrder = null;
 
   async function render() {
     const products = await appDb.products.toArray();
@@ -36,6 +37,11 @@ const BuyerPage = (() => {
           const isOut = p.quantity <= 0;
           const isLow = p.quantity > 0 && p.quantity <= 10;
           const unitLabel = I18n.t('unit_' + p.unit);
+          const DEFAULT_ICONS = { pipes: '🚰', containers: '🪣', sheets: '🧻', bags: '🛍️', bottles: '🧴', other: '⚙️' };
+          const icon = p.icon || DEFAULT_ICONS[p.category] || '📦';
+          const visualHtml = p.photo
+            ? `<div class="bpc-visual has-photo"><img src="${p.photo}" alt="${p.name}"></div>`
+            : `<div class="bpc-visual"><span>${icon}</span></div>`;
 
           let stockBadge = `<span class="badge badge-success">✓ ${I18n.t('in_stock')}: ${I18n.formatNumber(p.quantity)} ${unitLabel}</span>`;
           if (isOut) {
@@ -46,6 +52,7 @@ const BuyerPage = (() => {
 
           return `
             <div class="buyer-product-card animate-stagger ${inCart > 0 ? 'in-cart' : ''}">
+              ${visualHtml}
               <div class="bpc-top">
                 <span class="badge badge-neutral" style="font-size:0.72rem;">${I18n.t('category_' + p.category)}</span>
                 ${stockBadge}
@@ -235,10 +242,24 @@ const BuyerPage = (() => {
       : [];
 
     let listHtml = '';
+    if (lastSubmittedOrder) {
+      listHtml += `
+        <div class="card animate-stagger" style="margin-bottom:18px;border:2px solid var(--success-500);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--success-600);font-size:1.1rem;">✅ <span data-i18n="order_confirmed_title">${I18n.t('order_confirmed_title')}</span> (${lastSubmittedOrder.orderNo})</strong>
+            <button type="button" class="btn btn-whatsapp btn-sm" data-wa-order-id="${lastSubmittedOrder.id}">
+              📲 <span data-i18n="send_factory_whatsapp">${I18n.t('send_factory_whatsapp')}</span>
+            </button>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);" data-i18n="preorder_lead_time_msg">${I18n.t('preorder_lead_time_msg')}</p>
+        </div>
+      `;
+    }
+
     if (phone && matching.length === 0) {
-      listHtml = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title" data-i18n="no_orders_found">${I18n.t('no_orders_found')}</div></div>`;
+      listHtml += `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title" data-i18n="no_orders_found">${I18n.t('no_orders_found')}</div></div>`;
     } else if (matching.length > 0) {
-      listHtml = matching.map(o => {
+      listHtml += matching.map(o => {
         const itemsText = (o.items || []).map(i => `${i.name} × ${I18n.formatNumber(i.qty)} ${I18n.t('unit_' + (i.unit || 'pcs'))}`).join(', ');
         return `
           <div class="card animate-stagger" style="margin-bottom:14px;">
@@ -247,7 +268,12 @@ const BuyerPage = (() => {
                 <strong style="font-size:1.05rem;">${o.orderNo}</strong>
                 <span class="text-muted" style="margin-left:8px;font-size:0.85rem;">${I18n.formatDate(o.date)}</span>
               </div>
-              ${getStatusBadge(o.status)}
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${getStatusBadge(o.status)}
+                <button type="button" class="btn btn-whatsapp btn-sm" data-wa-order-id="${o.id}">
+                  📲 <span data-i18n="send_factory_whatsapp">${I18n.t('send_factory_whatsapp')}</span>
+                </button>
+              </div>
             </div>
             <div style="font-size:0.95rem;margin-bottom:6px;">${itemsText}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.85rem;color:var(--text-secondary);">
@@ -363,12 +389,27 @@ const BuyerPage = (() => {
 
     bindCartEvents();
 
-    // Track orders button
+    // Track orders button & WhatsApp send order buttons
     document.getElementById('btn-buyer-track-search')?.addEventListener('click', () => {
       const phone = document.getElementById('buyer-track-phone')?.value.trim() || '';
       localStorage.setItem('buyer_last_phone', phone);
       Router.navigate('#/buyer');
     });
+
+    root.querySelectorAll('[data-wa-order-id]').forEach(btn => {
+      btn.addEventListener('click', () => sendOrderToFactoryWhatsApp(parseInt(btn.dataset.waOrderId)));
+    });
+  }
+
+  async function sendOrderToFactoryWhatsApp(orderId) {
+    const o = await appDb.preorders.get(orderId);
+    if (!o) return;
+    const items = (o.items || []).map(i => `- ${i.name} × ${i.qty} ${I18n.t('unit_' + (i.unit || 'pcs'))} = Rs.${i.total}`).join('%0A');
+    const text = `*${I18n.t('app_name')} - Pre-Order (${o.orderNo})*%0A${I18n.t('date')}: ${o.date}%0A${I18n.t('buyer_name')}: ${o.customerName}%0A${I18n.t('phone')}: ${o.phone}%0A${o.address ? `${I18n.t('customer_address')}: ${o.address}%0A` : ''}%0A${items}%0A%0A*${I18n.t('estimated_total')}: Rs.${o.totalAmount}*${o.notes ? `%0ANote: ${o.notes}` : ''}`;
+    const rawWa = (localStorage.getItem('factory_whatsapp') || '').replace(/\D/g, '');
+    const waPhone = rawWa.length === 10 && (rawWa.startsWith('98') || rawWa.startsWith('97')) ? `977${rawWa}` : rawWa;
+    const url = waPhone ? `https://wa.me/${waPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+    window.open(url, '_blank');
   }
 
   async function adjustQty(productId, delta) {
@@ -451,7 +492,7 @@ const BuyerPage = (() => {
     const orderNo = await dbHelpers.generatePreorderNo();
     const today = new Date().toISOString().split('T')[0];
 
-    const id = await appDb.preorders.add({
+    const newOrder = {
       orderNo,
       date: today,
       customerName,
@@ -463,8 +504,10 @@ const BuyerPage = (() => {
       status: 'pending',
       syncStatus: 'pending',
       updatedAt: new Date().toISOString()
-    });
+    };
+    const id = await appDb.preorders.add(newOrder);
     await dbHelpers.addToSyncQueue('create', 'preorders', id);
+    lastSubmittedOrder = { ...newOrder, id };
 
     localStorage.setItem('buyer_last_name', customerName);
     localStorage.setItem('buyer_last_phone', phone);

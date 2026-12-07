@@ -37,9 +37,21 @@ const ReceiptPage = (() => {
       `;
     }).join('');
 
+    // Subtotal / Discount / Delivery splits
+    const discount = Number(tx.discount || 0);
+    const deliveryCharge = Number(tx.deliveryCharge || 0);
+    const subtotal = tx.subtotal !== undefined ? Number(tx.subtotal) : (tx.totalAmount + discount - deliveryCharge);
+    const subRs = Math.floor(subtotal);
+    const subPaisa = Math.round((subtotal - subRs) * 100);
+    const discRs = Math.floor(discount);
+    const discPaisa = Math.round((discount - discRs) * 100);
+    const delRs = Math.floor(deliveryCharge);
+    const delPaisa = Math.round((deliveryCharge - delRs) * 100);
+
     // Grand total split
     const grandTotalRs = Math.floor(tx.totalAmount);
     const grandTotalPaisa = Math.round((tx.totalAmount - grandTotalRs) * 100);
+    const bsDate = I18n.formatBsDate(tx.date);
 
     // Amount in words
     const amountWords = I18n.amountInWords(tx.totalAmount);
@@ -88,7 +100,7 @@ const ReceiptPage = (() => {
             </div>
             <div class="receipt-meta-item">
               <span class="receipt-meta-label" data-i18n="date">${I18n.t('date')}:</span>
-              <span class="receipt-meta-value">${I18n.formatDate(tx.date)}</span>
+              <span class="receipt-meta-value">${I18n.formatDate(tx.date)}${bsDate && I18n.getLang() !== 'ne' ? ` <small style="opacity:0.75;">(${bsDate})</small>` : ''}</span>
             </div>
             <div class="receipt-meta-item">
               <span class="receipt-meta-label" data-i18n="pan_label">${I18n.t('pan_label')}:</span>
@@ -131,6 +143,27 @@ const ReceiptPage = (() => {
               ${itemRows}
             </tbody>
             <tfoot>
+              ${discount > 0 || deliveryCharge > 0 ? `
+              <tr>
+                <td colspan="4" style="text-align:right;">${I18n.t('subtotal')}</td>
+                <td class="amount">${I18n.formatNumber(subRs)}</td>
+                <td class="amount">${I18n.formatNumber(subPaisa).toString().padStart(2, '0')}</td>
+              </tr>
+              ${discount > 0 ? `
+              <tr>
+                <td colspan="4" style="text-align:right;">${I18n.t('discount')} (−)</td>
+                <td class="amount">${I18n.formatNumber(discRs)}</td>
+                <td class="amount">${I18n.formatNumber(discPaisa).toString().padStart(2, '0')}</td>
+              </tr>
+              ` : ''}
+              ${deliveryCharge > 0 ? `
+              <tr>
+                <td colspan="4" style="text-align:right;">${I18n.t('delivery_charge')} (+)</td>
+                <td class="amount">${I18n.formatNumber(delRs)}</td>
+                <td class="amount">${I18n.formatNumber(delPaisa).toString().padStart(2, '0')}</td>
+              </tr>
+              ` : ''}
+              ` : ''}
               <tr>
                 <td colspan="4" style="text-align:right;"><strong>${I18n.t('grand_total')}</strong></td>
                 <td class="amount"><strong>${I18n.formatNumber(grandTotalRs)}</strong></td>
@@ -193,7 +226,11 @@ const ReceiptPage = (() => {
         const customer = await appDb.customers.get(tx.customerId);
         const items = (tx.items || []).map(i => `${i.name} ×${i.qty} = Rs.${i.total}`).join('%0A');
         const includePay = document.getElementById('toggle-payment-details')?.checked;
-        let text = `*${I18n.t('app_name')}*%0A${I18n.t('bill_no')}: ${tx.billNo}%0A${I18n.t('date')}: ${tx.date}%0A${I18n.t('buyer_name')}: ${customer?.name || '-'}%0A%0A${items}%0A%0A*${I18n.t('grand_total')}: Rs.${tx.totalAmount}*`;
+        const bsStr = I18n.formatBsDate(tx.date);
+        let text = `*${I18n.t('app_name')}*%0A${I18n.t('bill_no')}: ${tx.billNo}%0A${I18n.t('date')}: ${tx.date}${bsStr ? ` (${bsStr})` : ''}%0A${I18n.t('buyer_name')}: ${customer?.name || '-'}%0A%0A${items}`;
+        if (tx.discount > 0) text += `%0A${I18n.t('discount')}: -Rs.${tx.discount}`;
+        if (tx.deliveryCharge > 0) text += `%0A${I18n.t('delivery_charge')}: +Rs.${tx.deliveryCharge}`;
+        text += `%0A%0A*${I18n.t('grand_total')}: Rs.${tx.totalAmount}*`;
         if (includePay) {
           text += `%0A${I18n.t('payment_status')}: ${I18n.t(tx.paymentStatus || 'due')}%0A${I18n.t('paid_amount')}: Rs.${tx.paidAmount}%0A${I18n.t('due_amount')}: Rs.${tx.dueAmount}`;
         }

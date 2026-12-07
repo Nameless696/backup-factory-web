@@ -316,5 +316,41 @@
   "preorder_updated": "Pre-order status updated!",
   "no_preorders": "No pre-orders yet",
   "total_ordered": "Ordered",
-  "short_by": "Need to Make"
+  "short_by": "Need to Make",
+
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "delivery_charge": "Delivery / Tempo",
+  "product_icon_photo": "Product Icon or Photo",
+  "upload_photo": "Upload Photo",
+  "clear_photo": "Remove Photo",
+  "search_product_placeholder": "Type to search product...",
+
+  "print_khata": "Print Khata Statement",
+  "send_due_whatsapp": "WhatsApp Due Reminder",
+  "khata_statement": "Customer Ledger (Khata)",
+
+  "send_factory_whatsapp": "Send Order on Factory WhatsApp",
+  "order_confirmed_title": "Pre-Order Saved!",
+
+  "nav_settings": "Settings & Backup",
+  "settings_title": "Settings, Backup & Cloud Sync",
+  "settings_subtitle": "Protect your factory data, set WhatsApp number, and configure cloud sync",
+  "backup_section": "Data Backup & Restore",
+  "backup_desc": "Download all bills, stock, customers, and pre-orders as a safe file, or restore from a previous backup.",
+  "download_backup": "Download Full Backup",
+  "restore_backup": "Restore from Backup File",
+  "backup_success": "Full backup downloaded!",
+  "restore_confirm": "This will replace current local data with the backup file. Continue?",
+  "restore_success": "Data restored successfully!",
+  "whatsapp_section": "Factory WhatsApp Number",
+  "whatsapp_desc": "Buyers can send pre-orders directly to this number (include country code, e.g. 97798XXXXXXXX).",
+  "save_settings": "Save Settings",
+  "settings_saved": "Settings saved!",
+  "cloud_sync_section": "Cloud Sync (Supabase)",
+  "cloud_sync_desc": "Connect Supabase so Admin, Staff, and Buyer phones share live data automatically.",
+  "supabase_url": "Supabase Project URL",
+  "supabase_key": "Supabase Anon Key",
+  "test_and_sync": "Save & Sync Now",
+  "sync_local_only": "Local device mode — configure Supabase in Settings for multi-device sync"
 }

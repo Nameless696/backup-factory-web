@@ -204,6 +204,7 @@ const TransactionsPage = (() => {
             <div class="form-group">
               <label class="form-label" data-i18n="date">Date</label>
               <input type="date" class="form-input" id="bill-date" value="${today}" required>
+              <div class="form-hint" id="bill-date-bs">${I18n.formatBsDate(today)}</div>
             </div>
             <div class="form-group">
               <label class="form-label" data-i18n="customer">Customer</label>
@@ -246,6 +247,20 @@ const TransactionsPage = (() => {
 
             <div class="bill-summary">
               <div class="bill-summary-card">
+                <div class="bill-summary-row">
+                  <span data-i18n="subtotal">${I18n.t('subtotal')}</span>
+                  <span id="bill-subtotal">${I18n.formatCurrencyShort(0)}</span>
+                </div>
+                <div class="form-row" style="gap:10px;margin:8px 0;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" style="font-size:0.75rem;" data-i18n="discount">${I18n.t('discount')} (−)</label>
+                    <input type="number" class="form-input" id="bill-discount" value="0" min="0" step="0.01">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" style="font-size:0.75rem;" data-i18n="delivery_charge">${I18n.t('delivery_charge')} (+)</label>
+                    <input type="number" class="form-input" id="bill-delivery" value="0" min="0" step="0.01">
+                  </div>
+                </div>
                 <div class="bill-summary-row">
                   <span data-i18n="grand_total">Grand Total</span>
                   <span id="bill-grand-total"><strong>${I18n.formatCurrencyShort(0)}</strong></span>
@@ -328,20 +343,32 @@ const TransactionsPage = (() => {
 
     if (showForm) {
       renderItemRows();
+      const dateInput = document.getElementById('bill-date');
+      if (dateInput) {
+        dateInput.addEventListener('change', () => {
+          const bsEl = document.getElementById('bill-date-bs');
+          if (bsEl) bsEl.textContent = I18n.formatBsDate(dateInput.value);
+        });
+      }
       const customerSelect = document.getElementById('bill-customer');
       if (customerSelect) {
         customerSelect.addEventListener('change', updateSelectedCustomerInfo);
         updateSelectedCustomerInfo();
       }
-      // Paid amount change
+      // Paid, discount, delivery changes
       const paidInput = document.getElementById('bill-paid-amount');
-      if (paidInput) {
-        paidInput.addEventListener('input', recalcSummary);
-      }
+      const discountInput = document.getElementById('bill-discount');
+      const deliveryInput = document.getElementById('bill-delivery');
+      if (paidInput) paidInput.addEventListener('input', recalcSummary);
+      if (discountInput) discountInput.addEventListener('input', recalcSummary);
+      if (deliveryInput) deliveryInput.addEventListener('input', recalcSummary);
       // 1-tap payment preset chips
       container.querySelectorAll('[data-pay-preset]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const grandTotal = billItems.reduce((sum, item) => sum + item.total, 0);
+          const subtotal = billItems.reduce((sum, item) => sum + item.total, 0);
+          const discount = parseFloat(document.getElementById('bill-discount')?.value) || 0;
+          const delivery = parseFloat(document.getElementById('bill-delivery')?.value) || 0;
+          const grandTotal = Math.max(0, subtotal - discount + delivery);
           const preset = btn.dataset.payPreset;
           if (paidInput) {
             if (preset === 'full') paidInput.value = grandTotal;
@@ -575,24 +602,43 @@ const TransactionsPage = (() => {
     const tbody = document.getElementById('bill-items-tbody');
     if (!tbody) return;
 
+    const DEFAULT_ICONS = { pipes: '🚰', containers: '🪣', sheets: '🧻', bags: '🛍️', bottles: '🧴', other: '⚙️' };
+
     tbody.innerHTML = billItems.map((item, idx) => {
-      const productOptions = products.map(p =>
-        `<option value="${p.id}" ${item.productId == p.id ? 'selected' : ''}>${p.name} (${I18n.formatCurrencyShort(p.price)}/${I18n.t('unit_' + p.unit)})</option>`
-      ).join('');
       const selectedProduct = products.find(p => p.id == item.productId);
       const stockExceeded = selectedProduct && item.qty > selectedProduct.quantity;
       const stockHintHtml = selectedProduct
         ? `<div class="bill-stock-tag ${stockExceeded ? 'warn' : ''}" data-stock="${selectedProduct.quantity}" data-unit="${selectedProduct.unit}">${stockExceeded ? '⚠️ ' + I18n.t('stock_exceeded') + ' (' + I18n.formatNumber(selectedProduct.quantity) + ')' : '📦 ' + I18n.t('stock_left') + ': ' + I18n.formatNumber(selectedProduct.quantity) + ' ' + I18n.t('unit_' + selectedProduct.unit)}</div>`
         : '';
 
+      const optionsMenu = products.map(p => {
+        const icon = p.icon || DEFAULT_ICONS[p.category] || '📦';
+        const thumb = p.photo
+          ? `<img src="${p.photo}" alt="" class="picker-thumb">`
+          : `<span class="picker-icon">${icon}</span>`;
+        return `
+          <div class="product-picker-option ${item.productId == p.id ? 'selected' : ''}" data-pick-idx="${idx}" data-pick-id="${p.id}" data-search-text="${p.name.toLowerCase()}">
+            ${thumb}
+            <div class="ppo-info">
+              <div class="ppo-name">${p.name}</div>
+              <div class="ppo-meta">${I18n.formatCurrencyShort(p.price)}/${I18n.t('unit_' + p.unit)} · ${I18n.t('stock_left')}: ${I18n.formatNumber(p.quantity)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       return `
         <tr>
           <td>${idx + 1}</td>
           <td>
-            <select class="form-select bill-item-product" data-index="${idx}">
-              <option value="" data-i18n="select_product">Select Product</option>
-              ${productOptions}
-            </select>
+            <div class="product-picker-wrap" data-picker-idx="${idx}">
+              <input type="text" class="form-input bill-product-search" data-index="${idx}"
+                value="${selectedProduct ? selectedProduct.name.replace(/"/g, '&quot;') : ''}"
+                placeholder="${I18n.t('search_product_placeholder')}" autocomplete="off">
+              <div class="product-picker-menu" id="picker-menu-${idx}">
+                ${optionsMenu}
+              </div>
+            </div>
             ${stockHintHtml}
           </td>
           <td><input type="number" class="form-input bill-item-qty" data-index="${idx}" value="${item.qty}" min="1" style="width:80px;"></td>
@@ -605,10 +651,38 @@ const TransactionsPage = (() => {
       `;
     }).join('');
 
-    // Re-attach change listeners
-    tbody.querySelectorAll('.bill-item-product').forEach(sel => {
-      sel.addEventListener('change', (e) => onProductChange(e));
+    // Searchable product picker events
+    tbody.querySelectorAll('.bill-product-search').forEach(input => {
+      const idx = input.dataset.index;
+      const menu = document.getElementById(`picker-menu-${idx}`);
+      const filterOpts = () => {
+        const q = input.value.trim().toLowerCase();
+        menu?.querySelectorAll('.product-picker-option').forEach(opt => {
+          opt.style.display = !q || opt.dataset.searchText.includes(q) ? 'flex' : 'none';
+        });
+      };
+      input.addEventListener('focus', () => {
+        menu?.querySelectorAll('.product-picker-option').forEach(opt => opt.style.display = 'flex');
+        menu?.classList.add('open');
+      });
+      input.addEventListener('input', () => {
+        menu?.classList.add('open');
+        filterOpts();
+      });
+      input.addEventListener('blur', () => {
+        setTimeout(() => menu?.classList.remove('open'), 180);
+      });
     });
+
+    tbody.querySelectorAll('.product-picker-option').forEach(opt => {
+      opt.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const idx = parseInt(opt.dataset.pickIdx);
+        const productId = parseInt(opt.dataset.pickId);
+        onProductSelected(idx, productId);
+      });
+    });
+
     tbody.querySelectorAll('.bill-item-qty').forEach(input => {
       input.addEventListener('input', (e) => onQtyRateChange(e));
     });
@@ -620,11 +694,8 @@ const TransactionsPage = (() => {
     recalcSummary();
   }
 
-  async function onProductChange(e) {
-    const idx = parseInt(e.target.dataset.index);
-    const productId = parseInt(e.target.value);
+  async function onProductSelected(idx, productId) {
     if (!productId) return;
-
     const product = await appDb.products.get(productId);
     if (product) {
       billItems[idx].productId = productId;
@@ -674,7 +745,10 @@ const TransactionsPage = (() => {
   }
 
   function recalcSummary() {
-    const grandTotal = billItems.reduce((sum, item) => sum + item.total, 0);
+    const subtotal = billItems.reduce((sum, item) => sum + item.total, 0);
+    const discount = parseFloat(document.getElementById('bill-discount')?.value) || 0;
+    const deliveryCharge = parseFloat(document.getElementById('bill-delivery')?.value) || 0;
+    const grandTotal = Math.max(0, subtotal - discount + deliveryCharge);
     const paidAmount = parseFloat(document.getElementById('bill-paid-amount')?.value) || 0;
     const dueAmount = Math.max(0, grandTotal - paidAmount);
 
@@ -682,11 +756,13 @@ const TransactionsPage = (() => {
     if (dueAmount <= 0 && grandTotal > 0) status = 'paid';
     else if (paidAmount > 0 && dueAmount > 0) status = 'partial';
 
+    const subEl = document.getElementById('bill-subtotal');
     const gtEl = document.getElementById('bill-grand-total');
     const dueEl = document.getElementById('bill-due-amount');
     const statusEl = document.getElementById('bill-payment-status');
     const finalEl = document.getElementById('bill-final-total');
 
+    if (subEl) subEl.textContent = I18n.formatCurrencyShort(subtotal);
     if (gtEl) gtEl.innerHTML = `<strong>${I18n.formatCurrencyShort(grandTotal)}</strong>`;
     if (dueEl) dueEl.textContent = I18n.formatCurrencyShort(dueAmount);
     if (finalEl) finalEl.textContent = I18n.formatCurrencyShort(grandTotal);
@@ -700,6 +776,8 @@ const TransactionsPage = (() => {
     const date = document.getElementById('bill-date')?.value;
     const customerId = parseInt(document.getElementById('bill-customer')?.value);
     const paidAmount = parseFloat(document.getElementById('bill-paid-amount')?.value) || 0;
+    const discount = parseFloat(document.getElementById('bill-discount')?.value) || 0;
+    const deliveryCharge = parseFloat(document.getElementById('bill-delivery')?.value) || 0;
 
     if (!customerId) {
       Toast.warning(I18n.t('error_select_customer'));
@@ -714,7 +792,8 @@ const TransactionsPage = (() => {
       return;
     }
 
-    const totalAmount = validItems.reduce((sum, item) => sum + item.total, 0);
+    const subtotal = validItems.reduce((sum, item) => sum + item.total, 0);
+    const totalAmount = Math.max(0, subtotal - discount + deliveryCharge);
     const dueAmount = Math.max(0, totalAmount - paidAmount);
     let paymentStatus = 'due';
     if (dueAmount <= 0) paymentStatus = 'paid';
@@ -736,6 +815,7 @@ const TransactionsPage = (() => {
     // Save transaction
     const txId = await appDb.transactions.add({
       billNo, date, customerId, items,
+      subtotal, discount, deliveryCharge,
       totalAmount, paidAmount, dueAmount, paymentStatus,
       syncStatus: 'pending',
       updatedAt: new Date().toISOString()

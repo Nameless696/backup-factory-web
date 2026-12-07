@@ -316,5 +316,41 @@
   "preorder_updated": "प्रि-अर्डर स्थिति अपडेट भयो!",
   "no_preorders": "अहिलेसम्म कुनै प्रि-अर्डर छैन",
   "total_ordered": "अर्डर",
-  "short_by": "बनाउनुपर्ने"
+  "short_by": "बनाउनुपर्ने",
+
+  "subtotal": "उप-जम्मा",
+  "discount": "छुट",
+  "delivery_charge": "ढुवानी / टेम्पो भाडा",
+  "product_icon_photo": "उत्पादन आइकन वा फोटो",
+  "upload_photo": "फोटो राख्नुहोस्",
+  "clear_photo": "फोटो हटाउनुहोस्",
+  "search_product_placeholder": "उत्पादन खोज्न टाइप गर्नुहोस्...",
+
+  "print_khata": "खाता विवरण छाप्नुहोस्",
+  "send_due_whatsapp": "व्हाट्सएपमा बाँकी रिमाइन्डर",
+  "khata_statement": "ग्राहक खाता विवरण",
+
+  "send_factory_whatsapp": "कारखानाको व्हाट्सएपमा अर्डर पठाउनुहोस्",
+  "order_confirmed_title": "प्रि-अर्डर सुरक्षित भयो!",
+
+  "nav_settings": "सेटिङ र ब्याकअप",
+  "settings_title": "सेटिङ, ब्याकअप र क्लाउड सिंक",
+  "settings_subtitle": "कारखानाको डाटा सुरक्षित गर्नुहोस्, व्हाट्सएप नम्बर र सिंक सेट गर्नुहोस्",
+  "backup_section": "डाटा ब्याकअप र रिस्टोर",
+  "backup_desc": "सबै बिल, स्टक, ग्राहक र प्रि-अर्डर फाइलको रूपमा सुरक्षित राख्नुहोस् वा पुरानो ब्याकअपबाट फिर्ता ल्याउनुहोस्।",
+  "download_backup": "पूरा ब्याकअप डाउनलोड",
+  "restore_backup": "ब्याकअप फाइलबाट रिस्टोर",
+  "backup_success": "ब्याकअप डाउनलोड भयो!",
+  "restore_confirm": "यसले हालको लोकल डाटा लाई ब्याकअप फाइलको डाटाले बदल्नेछ। अगाडि बढ्ने?",
+  "restore_success": "डाटा सफलतापूर्वक रिस्टोर भयो!",
+  "whatsapp_section": "कारखानाको व्हाट्सएप नम्बर",
+  "whatsapp_desc": "ग्राहकले प्रि-अर्डर सिधै यो नम्बरमा पठाउनेछन् (देश कोड सहित, जस्तै 97798XXXXXXXX)।",
+  "save_settings": "सेटिङ सुरक्षित गर्नुहोस्",
+  "settings_saved": "सेटिङ सुरक्षित भयो!",
+  "cloud_sync_section": "क्लाउड सिंक (Supabase)",
+  "cloud_sync_desc": "एडमिन, कर्मचारी र ग्राहकका फोनहरूमा लाइभ डाटा साझा गर्न Supabase जडान गर्नुहोस्।",
+  "supabase_url": "Supabase प्रोजेक्ट URL",
+  "supabase_key": "Supabase Anon Key",
+  "test_and_sync": "सुरक्षित गरी सिंक गर्नुहोस्",
+  "sync_local_only": "लोकल मोड — बहु-यन्त्र सिंकको लागि सेटिङमा Supabase राख्नुहोस्"
 }

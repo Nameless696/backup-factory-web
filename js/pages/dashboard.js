@@ -720,6 +720,16 @@ const DashboardPage = (() => {
       </div>
 
       <div class="cdp-section">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.printCustomerKhata(${customer.id})">
+            🖨️ <span data-i18n="print_khata">${I18n.t('print_khata')}</span>
+          </button>
+          ${pendingDues > 0 ? `
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="window.sendCustomerDueWhatsapp(${customer.id})">
+              📲 <span data-i18n="send_due_whatsapp">${I18n.t('send_due_whatsapp')}</span>
+            </button>
+          ` : ''}
+        </div>
         <h4 data-i18n="most_purchased_items">${I18n.t('most_purchased_items')}</h4>
         <div class="top-items-list">
           ${topItemsHtml}

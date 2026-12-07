@@ -65,6 +65,13 @@
     titleKey: 'admin_payments_title'
   });
 
+  Router.addRoute('/settings', SettingsPage.render, {
+    afterRender: SettingsPage.afterRender,
+    requiresAuth: true,
+    adminOnly: true,
+    titleKey: 'settings_title'
+  });
+
   // 4. Initialize sync engine
   Sync.init();
 

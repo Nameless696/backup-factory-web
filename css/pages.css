@@ -2234,3 +2234,199 @@
   border-top: 1px solid var(--border-light);
   padding-top: 6px;
 }
+
+
+/* ============================================
+   PRODUCT ICONS/PHOTOS, PICKER & SETTINGS
+   ============================================ */
+.stock-row-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.stock-row-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.icon-picker-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.icon-choice-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-tertiary);
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.icon-choice-btn:hover,
+.icon-choice-btn.active {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+  transform: scale(1.08);
+}
+
+.bpc-visual {
+  height: 92px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.bpc-visual.has-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Searchable Product Picker on Billing */
+.product-picker-wrap {
+  position: relative;
+  min-width: 220px;
+}
+
+.product-picker-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+}
+
+.product-picker-menu.open {
+  display: block;
+}
+
+.product-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color var(--transition-fast);
+}
+
+.product-picker-option:last-child {
+  border-bottom: none;
+}
+
+.product-picker-option:hover,
+.product-picker-option.selected {
+  background: var(--primary-50);
+}
+
+[data-theme="dark"] .product-picker-option:hover,
+[data-theme="dark"] .product-picker-option.selected {
+  background: rgba(20, 184, 166, 0.14);
+}
+
+.picker-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.picker-icon {
+  font-size: 1.2rem;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ppo-name {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ppo-meta {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* Note: ensure table container doesn't clip picker dropdown */
+.bill-items-section .table-container {
+  overflow: visible;
+}
+
+@media (max-width: 768px) {
+  .bill-items-section .table-container {
+    overflow-x: auto;
+  }
+}
+
+/* Settings & Backup Page */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-stats-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-stats-strip span {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.sql-hint-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-x: auto;
+  line-height: 1.5;
+}
