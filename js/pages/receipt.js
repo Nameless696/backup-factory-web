@@ -101,12 +101,6 @@ const ReceiptPage = (() => {
               <span class="receipt-meta-label" data-i18n="buyer_address">${I18n.t('buyer_address')}:</span>
               <span class="receipt-meta-value">${customer?.address || '-'}</span>
             </div>
-            ${customer?.panNo ? `
-            <div class="receipt-meta-item" style="grid-column:1/-1;">
-              <span class="receipt-meta-label" data-i18n="pan_no">${I18n.t('pan_no')}:</span>
-              <span class="receipt-meta-value">${customer.panNo}</span>
-            </div>
-            ` : ''}
           </div>
 
           <!-- Items Table (matching physical bill format) -->
