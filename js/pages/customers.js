@@ -26,7 +26,7 @@ const CustomersPage = (() => {
 
     let rowsHtml = '';
     if (customers.length === 0) {
-      rowsHtml = `<tr><td colspan="6" class="table-empty"><div class="table-empty-icon">👥</div><span data-i18n="no_customers">No customers yet</span></td></tr>`;
+      rowsHtml = `<tr><td colspan="7" class="table-empty"><div class="table-empty-icon">👥</div><span data-i18n="no_customers">No customers yet</span></td></tr>`;
     } else {
       rowsHtml = customers.map(c => {
         const stats = customerStats[c.id] || { totalPurchases: 0, pendingDues: 0 };
@@ -35,6 +35,7 @@ const CustomersPage = (() => {
             <td data-label="${I18n.t('customer_name')}"><strong>${c.name}</strong> ${c.isFrequent ? '<span class="badge badge-primary" style="font-size:0.65rem;padding:2px 6px;">★</span>' : ''}</td>
             <td data-label="${I18n.t('phone')}">${c.phone || '-'}</td>
             <td data-label="${I18n.t('pan_no')}">${c.panNo || '-'}</td>
+            <td data-label="${I18n.t('customer_address')}">${c.address || '-'}</td>
             <td data-label="${I18n.t('total_purchases')}" class="customer-purchases">${I18n.formatCurrencyShort(stats.totalPurchases)}</td>
             <td data-label="${I18n.t('pending_dues_col')}">
               ${stats.pendingDues > 0
@@ -42,8 +43,8 @@ const CustomersPage = (() => {
                 : `<span class="badge badge-success">✓ <span data-i18n="settled">${I18n.t('settled')}</span></span>`
               }
             </td>
-            <td>
-              <div class="product-actions" onclick="event.stopPropagation()">
+            <td data-label="">
+              <div class="product-actions">
                 ${canEdit ? `<button class="btn btn-secondary btn-sm" data-action="edit-customer" data-id="${c.id}">✏️</button>` : ''}
                 ${canDelete ? `<button class="btn btn-danger btn-sm" data-action="delete-customer" data-id="${c.id}">🗑️</button>` : ''}
               </div>
@@ -88,6 +89,7 @@ const CustomersPage = (() => {
                 <th data-i18n="customer_name">Customer Name</th>
                 <th data-i18n="phone">Phone</th>
                 <th data-i18n="pan_no">PAN No.</th>
+                <th data-i18n="customer_address">Address</th>
                 <th data-i18n="total_purchases">Total Purchases</th>
                 <th data-i18n="pending_dues_col">Pending Dues</th>
                 <th data-i18n="actions">Actions</th>

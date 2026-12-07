@@ -158,7 +158,7 @@ const TransactionsPage = (() => {
     const products = await appDb.products.toArray();
 
     const customerOptions = customers.map(c =>
-      `<option value="${c.id}">${c.name}</option>`
+      `<option value="${c.id}" data-phone="${(c.phone || '').replace(/"/g, '&quot;')}" data-address="${(c.address || '').replace(/"/g, '&quot;')}">${c.name}</option>`
     ).join('');
 
     const nextBillNo = await dbHelpers.generateBillNo();
@@ -194,10 +194,11 @@ const TransactionsPage = (() => {
                 ${customerOptions}
               </select>
             </div>
-            <div class="form-group" style="display:flex;align-items:flex-end;">
+            <div class="form-group" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-inline-customer">
                 <span data-i18n="add_new_customer_inline">+ Add New Customer</span>
               </button>
+              <div id="selected-customer-info" class="selected-customer-info" style="display:none;"></div>
             </div>
 
             <div class="bill-items-section">
@@ -309,6 +310,11 @@ const TransactionsPage = (() => {
 
     if (showForm) {
       renderItemRows();
+      const customerSelect = document.getElementById('bill-customer');
+      if (customerSelect) {
+        customerSelect.addEventListener('change', updateSelectedCustomerInfo);
+        updateSelectedCustomerInfo();
+      }
       // Paid amount change
       const paidInput = document.getElementById('bill-paid-amount');
       if (paidInput) {
@@ -763,13 +769,52 @@ const TransactionsPage = (() => {
       const option = document.createElement('option');
       option.value = id;
       option.textContent = name;
+      option.dataset.phone = phone || '';
+      option.dataset.address = address || '';
       option.selected = true;
       select.appendChild(option);
+      updateSelectedCustomerInfo();
     }
 
     document.getElementById('inline-customer-modal')?.classList.remove('active');
     Toast.success(I18n.t('success_customer_added'));
     Sync.updatePendingCount();
+  }
+
+  function updateSelectedCustomerInfo() {
+    const select = document.getElementById('bill-customer');
+    const infoEl = document.getElementById('selected-customer-info');
+    if (!select || !infoEl) return;
+
+    const opt = select.selectedOptions?.[0];
+    if (!opt || !opt.value) {
+      infoEl.style.display = 'none';
+      infoEl.innerHTML = '';
+      return;
+    }
+
+    const phone = opt.dataset.phone || '';
+    const address = opt.dataset.address || '';
+    if (!phone && !address) {
+      infoEl.style.display = 'none';
+      infoEl.innerHTML = '';
+      return;
+    }
+
+    infoEl.innerHTML = '';
+    if (phone) {
+      const span = document.createElement('span');
+      span.className = 'sci-pill';
+      span.textContent = `📞 ${phone}`;
+      infoEl.appendChild(span);
+    }
+    if (address) {
+      const span = document.createElement('span');
+      span.className = 'sci-pill';
+      span.textContent = `📍 ${address}`;
+      infoEl.appendChild(span);
+    }
+    infoEl.style.display = 'flex';
   }
 
   async function exportTransactionsCSV() {
