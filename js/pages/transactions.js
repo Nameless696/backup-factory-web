@@ -274,7 +274,7 @@ const TransactionsPage = (() => {
           </div>
           <div class="modal-body">
             <div class="form-group">
-              <label class="form-label" data-i18n="customer_name">Customer Name</label>
+              <label class="form-label"><span data-i18n="customer_name">Customer Name</span> <span style="color:var(--danger-500);">*</span></label>
               <input type="text" class="form-input" id="inline-cust-name" required>
             </div>
             <div class="form-row">
@@ -283,9 +283,13 @@ const TransactionsPage = (() => {
                 <input type="tel" class="form-input" id="inline-cust-phone">
               </div>
               <div class="form-group">
-                <label class="form-label" data-i18n="pan_no">PAN No.</label>
-                <input type="text" class="form-input" id="inline-cust-pan">
+                <label class="form-label"><span data-i18n="pan_no">PAN No.</span> <span style="color:var(--danger-500);">*</span></label>
+                <input type="text" class="form-input" id="inline-cust-pan" required>
               </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="customer_address">Address</label>
+              <input type="text" class="form-input" id="inline-cust-address">
             </div>
           </div>
           <div class="modal-footer">
@@ -378,6 +382,10 @@ const TransactionsPage = (() => {
       return;
     }
     if (e.target.closest('#btn-inline-customer')) {
+      document.getElementById('inline-cust-name').value = '';
+      document.getElementById('inline-cust-phone').value = '';
+      document.getElementById('inline-cust-pan').value = '';
+      document.getElementById('inline-cust-address').value = '';
       document.getElementById('inline-customer-modal')?.classList.add('active');
       I18n.translatePage();
       return;
@@ -735,14 +743,15 @@ const TransactionsPage = (() => {
     const name = document.getElementById('inline-cust-name')?.value.trim();
     const phone = document.getElementById('inline-cust-phone')?.value.trim();
     const panNo = document.getElementById('inline-cust-pan')?.value.trim();
+    const address = document.getElementById('inline-cust-address')?.value.trim() || '';
 
-    if (!name) {
+    if (!name || !panNo) {
       Toast.warning(I18n.t('error_fill_required'));
       return;
     }
 
     const id = await appDb.customers.add({
-      name, phone, panNo, isFrequent: false,
+      name, phone, panNo, address, isFrequent: false,
       syncStatus: 'pending',
       updatedAt: new Date().toISOString()
     });
