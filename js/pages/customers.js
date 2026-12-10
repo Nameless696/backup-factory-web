@@ -134,8 +134,12 @@ const CustomersPage = (() => {
                 <input type="text" class="form-input" id="customer-address" placeholder="">
               </div>
               <div class="form-group">
-                <label class="form-label">
-                  <input type="checkbox" id="customer-frequent"> <span data-i18n="is_frequent">Frequent Buyer</span>
+                <label class="toggle-field-card" for="customer-frequent">
+                  <span class="tfc-label"><span>★</span> <span data-i18n="is_frequent">Frequent Buyer</span></span>
+                  <span class="tfc-switch">
+                    <input type="checkbox" id="customer-frequent">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                  </span>
                 </label>
               </div>
             </form>
