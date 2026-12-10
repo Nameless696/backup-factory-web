@@ -629,8 +629,8 @@ const TransactionsPage = (() => {
 
       return `
         <tr>
-          <td>${idx + 1}</td>
-          <td>
+          <td class="bill-sn-cell">#${idx + 1}</td>
+          <td class="bill-prod-cell" data-label="${I18n.t('select_product')}">
             <div class="product-picker-wrap" data-picker-idx="${idx}">
               <input type="text" class="form-input bill-product-search" data-index="${idx}"
                 value="${selectedProduct ? selectedProduct.name.replace(/"/g, '&quot;') : ''}"
@@ -641,10 +641,10 @@ const TransactionsPage = (() => {
             </div>
             ${stockHintHtml}
           </td>
-          <td><input type="number" class="form-input bill-item-qty" data-index="${idx}" value="${item.qty}" min="1" style="width:80px;"></td>
-          <td><input type="number" class="form-input bill-item-rate" data-index="${idx}" value="${item.rate}" min="0" step="0.01" style="width:100px;"></td>
-          <td class="item-total">${I18n.formatCurrencyShort(item.total)}</td>
-          <td>
+          <td class="bill-qty-cell" data-label="${I18n.t('quantity')}"><input type="number" class="form-input bill-item-qty" data-index="${idx}" value="${item.qty}" min="1" style="width:80px;"></td>
+          <td class="bill-rate-cell" data-label="${I18n.t('rate')}"><input type="number" class="form-input bill-item-rate" data-index="${idx}" value="${item.rate}" min="0" step="0.01" style="width:100px;"></td>
+          <td class="item-total bill-total-cell" data-label="${I18n.t('total')}">${I18n.formatCurrencyShort(item.total)}</td>
+          <td class="bill-remove-cell">
             ${billItems.length > 1 ? `<button type="button" class="btn-remove-item" data-action="remove-item" data-index="${idx}">✕</button>` : ''}
           </td>
         </tr>

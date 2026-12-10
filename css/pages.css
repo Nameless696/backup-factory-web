@@ -2386,8 +2386,137 @@
 }
 
 @media (max-width: 768px) {
+  /* Keep dropdown menus visible and turn bill items into clean 2-col mobile cards */
   .bill-items-section .table-container {
-    overflow-x: auto;
+    overflow: visible;
+    border: none;
+  }
+
+  .bill-items-table,
+  .bill-items-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .bill-items-table thead {
+    display: none;
+  }
+
+  .bill-items-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: var(--bg-tertiary);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    position: relative;
+  }
+
+  .bill-items-table td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .bill-items-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .bill-items-table .bill-sn-cell {
+    grid-column: 1 / 2;
+    font-weight: 800;
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    align-self: center;
+  }
+
+  .bill-items-table .bill-remove-cell {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .bill-items-table .bill-prod-cell {
+    grid-column: 1 / -1;
+  }
+
+  .bill-items-table .product-picker-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .bill-items-table .bill-item-qty,
+  .bill-items-table .bill-item-rate {
+    width: 100% !important;
+  }
+
+  .bill-items-table .bill-total-cell {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+    font-size: var(--text-base);
+  }
+
+  .bill-items-table .bill-total-cell::before {
+    margin-bottom: 0;
+  }
+
+  /* Mobile Receipt Polish */
+  .receipt {
+    padding: 20px 14px;
+  }
+
+  .receipt-logo-area {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .receipt-logo {
+    width: 46px;
+    height: 46px;
+    font-size: 1.15rem;
+  }
+
+  .receipt-company-name {
+    font-size: var(--text-lg);
+  }
+
+  .receipt-company-name-ne {
+    font-size: var(--text-xl);
+  }
+
+  .receipt-meta {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .receipt-table th,
+  .receipt-table td {
+    padding: 7px 5px;
+    font-size: 0.75rem;
+  }
+
+  .receipt-actions {
+    justify-content: stretch;
+  }
+
+  .receipt-actions .btn,
+  .receipt-toggle-pill {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
